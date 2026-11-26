@@ -1,0 +1,8 @@
+tmp
+data
+.git
+.gitignore
+*.exe
+*.log
+.vscode
+.idea
