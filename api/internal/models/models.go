@@ -114,6 +114,13 @@ type CreateImportRequest struct {
 	Category string `json:"category"`
 }
 
+type CreateEntryRequest struct {
+	Title    string `json:"title" binding:"required"`
+	Text     string `json:"text" binding:"required"`
+	Category string `json:"category" binding:"required"`
+	URL      string `json:"url"`
+}
+
 type CreateProfileRequest struct {
 	Host            string `json:"host" binding:"required"`
 	TitleSelector   string `json:"title_selector"`

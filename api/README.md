@@ -42,6 +42,7 @@ air -c .air.toml
 | GET | `/api/topics` | Four sections with entry counts |
 | GET | `/api/entries?category=&q=&limit=&offset=` | Grid data; `category` is optional |
 | GET | `/api/entries/:id` | Full entry text and HTML |
+| POST | `/api/entries` | Curated entry: `{ "title", "text", "category", "url" }` |
 | POST | `/api/imports` | `{ "url": "...", "category": "history" }` |
 | GET | `/api/imports` | Import jobs, newest first |
 | GET | `/api/imports/:id` | Import plus its entries |

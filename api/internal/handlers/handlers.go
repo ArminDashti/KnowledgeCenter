@@ -31,6 +31,7 @@ func (a *API) Register(r *gin.Engine) {
 
 		api.GET("/entries", a.ListEntries)
 		api.GET("/entries/:id", a.GetEntry)
+		api.POST("/entries", a.CreateEntry)
 
 		api.POST("/imports", a.CreateImport)
 		api.GET("/imports", a.ListImports)
@@ -92,6 +93,33 @@ func (a *API) GetEntry(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, entry)
+}
+
+func (a *API) CreateEntry(c *gin.Context) {
+	var req models.CreateEntryRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, models.ErrorResponse{Error: "title, text, and category are required"})
+		return
+	}
+
+	req.Title = strings.TrimSpace(req.Title)
+	req.Text = strings.TrimSpace(req.Text)
+	req.Category = strings.TrimSpace(req.Category)
+	if req.Title == "" || req.Text == "" {
+		c.JSON(http.StatusBadRequest, models.ErrorResponse{Error: "title and text cannot be blank"})
+		return
+	}
+	if !models.IsValidCategory(req.Category) {
+		c.JSON(http.StatusBadRequest, models.ErrorResponse{Error: "unknown category"})
+		return
+	}
+
+	entry, err := a.store.CreateEntry(c.Request.Context(), models.Category(req.Category), req.URL, req.Title, req.Text)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, models.ErrorResponse{Error: err.Error()})
+		return
+	}
+	c.JSON(http.StatusCreated, entry)
 }
 
 func (a *API) CreateImport(c *gin.Context) {

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"net/url"
 	"strings"
 	"time"
 
@@ -261,6 +262,51 @@ func (s *Store) InsertEntry(ctx context.Context, importID string, category model
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 	`, uuid.NewString(), importID, category, pageURL, title, text, html, toMillis(time.Now().UTC()))
 	return err
+}
+
+// CreateEntry stores a curated entry together with a completed one-page
+// import row, so it appears in the archive without running the scraper.
+func (s *Store) CreateEntry(ctx context.Context, category models.Category, rawURL, title, text string) (*models.EntrySummary, error) {
+	now := time.Now().UTC()
+	importID := uuid.NewString()
+	entryID := uuid.NewString()
+	rawURL = strings.TrimSpace(rawURL)
+	host := ""
+	if parsed, err := url.Parse(rawURL); err == nil {
+		host = strings.ToLower(parsed.Hostname())
+	}
+
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO imports (id, url, host, category, status, error_message, created_at, updated_at, scraped_at)
+		VALUES (?, ?, ?, ?, ?, '', ?, ?, ?)
+	`, importID, rawURL, host, category, models.StatusSuccess, toMillis(now), toMillis(now), toMillis(now)); err != nil {
+		return nil, fmt.Errorf("insert entry import: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO entries (id, import_id, category, url, title, text, html, created_at)
+		VALUES (?, ?, ?, ?, ?, ?, '', ?)
+	`, entryID, importID, category, rawURL, title, text, toMillis(now)); err != nil {
+		return nil, fmt.Errorf("insert entry: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("commit entry: %w", err)
+	}
+
+	return &models.EntrySummary{
+		ID:        entryID,
+		ImportID:  importID,
+		Category:  category,
+		URL:       rawURL,
+		Title:     title,
+		Text:      text,
+		CreatedAt: now,
+	}, nil
 }
 
 func (s *Store) TopicCounts(ctx context.Context) ([]models.TopicCount, error) {
