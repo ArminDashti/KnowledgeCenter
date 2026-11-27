@@ -76,13 +76,14 @@ type Import struct {
 }
 
 type EntrySummary struct {
-	ID        string    `json:"id"`
-	ImportID  string    `json:"import_id"`
-	Category  Category  `json:"category"`
-	URL       string    `json:"url"`
-	Title     string    `json:"title"`
-	Text      string    `json:"text"`
-	CreatedAt time.Time `json:"created_at"`
+	ID          string    `json:"id"`
+	ImportID    string    `json:"import_id"`
+	Category    Category  `json:"category"`
+	Subcategory string    `json:"subcategory"`
+	URL         string    `json:"url"`
+	Title       string    `json:"title"`
+	Text        string    `json:"text"`
+	CreatedAt   time.Time `json:"created_at"`
 }
 
 type Entry struct {
@@ -115,10 +116,11 @@ type CreateImportRequest struct {
 }
 
 type CreateEntryRequest struct {
-	Title    string `json:"title" binding:"required"`
-	Text     string `json:"text" binding:"required"`
-	Category string `json:"category" binding:"required"`
-	URL      string `json:"url"`
+	Title       string `json:"title" binding:"required"`
+	Text        string `json:"text" binding:"required"`
+	Category    string `json:"category" binding:"required"`
+	Subcategory string `json:"subcategory"`
+	URL         string `json:"url"`
 }
 
 type CreateProfileRequest struct {

@@ -47,15 +47,10 @@ onMounted(load)
           <em class="italic text-ink-faint">remembering.</em>
         </h1>
         <p class="mt-6 max-w-md text-[15px] leading-7 text-ink-soft">
-          Collect pages from the web, sort them into four sections, and keep the useful parts
-          close at hand.
+          A quiet local archive of facts and sources, sorted into four sections.
         </p>
         <div class="mt-8 flex flex-wrap items-center gap-3">
-          <RouterLink to="/import" class="btn btn-primary">
-            Import a source
-            <ArrowUpRight class="size-4" />
-          </RouterLink>
-          <a href="#sections" class="btn btn-outline">
+          <a href="#sections" class="btn btn-primary">
             Browse sections
             <ArrowRight class="size-4" />
           </a>
@@ -138,13 +133,7 @@ onMounted(load)
     <section class="mt-16">
       <div class="flex items-end justify-between gap-4">
         <h2 class="font-display text-2xl tracking-tight">Latest additions</h2>
-        <RouterLink
-          to="/import"
-          class="group inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-ink"
-        >
-          Add more
-          <ArrowRight class="size-3.5 transition-transform group-hover:translate-x-0.5" />
-        </RouterLink>
+        <span class="eyebrow">{{ plural(latest.length, 'recent entry', 'recent entries') }}</span>
       </div>
 
       <p v-if="error" class="mt-4 text-sm text-red-600">{{ error }}</p>
@@ -154,9 +143,8 @@ onMounted(load)
           <template #empty>
             <p class="font-display text-xl">The archive is empty</p>
             <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-ink-soft">
-              Import your first page — choose a section and the scraped text lands here.
+              Entries added to any section will appear here.
             </p>
-            <RouterLink to="/import" class="btn btn-primary mt-6">Import a source</RouterLink>
           </template>
         </EntryGrid>
       </div>

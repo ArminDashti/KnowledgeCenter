@@ -92,7 +92,7 @@ onUnmounted(() => {
 
             <template v-else-if="entry">
               <div class="flex flex-wrap items-center gap-3">
-                <CategoryChip :category="entry.category" />
+                <CategoryChip :category="entry.category" :label="entry.subcategory" />
                 <span class="font-mono text-[10px] text-ink-faint">
                   {{ formatDateTime(entry.created_at) }}
                 </span>
@@ -118,14 +118,6 @@ onUnmounted(() => {
                   class="whitespace-pre-wrap break-words text-[15px] leading-7 text-ink/85"
                 >{{ entry.text || 'No text captured for this entry.' }}</p>
               </div>
-
-              <RouterLink
-                :to="`/imports/${entry.import_id}`"
-                class="mt-10 inline-flex text-xs text-ink-soft underline decoration-line-strong underline-offset-4 hover:text-ink"
-                @click="emit('close')"
-              >
-                View import details
-              </RouterLink>
             </template>
           </div>
         </aside>

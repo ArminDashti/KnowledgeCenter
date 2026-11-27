@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
-import { ArrowUpRight, SlidersHorizontal, Upload } from 'lucide-vue-next'
 import { useTopics } from '@/composables/useTopics'
 import { useTheme } from '@/composables/useTheme'
 import { countFor, TOPICS } from '@/lib/topics'
@@ -62,39 +61,22 @@ const isOverview = computed(() => route.path === '/')
         </RouterLink>
       </nav>
 
-      <div class="mt-auto space-y-1 border-t border-line pt-4">
-        <RouterLink
-          to="/import"
-          class="nav-link"
-          :class="{ 'is-active': route.path.startsWith('/import') }"
-        >
-          <Upload class="size-4" :stroke-width="1.75" />
-          Import
-        </RouterLink>
-        <RouterLink
-          to="/scraping"
-          class="nav-link"
-          :class="{ 'is-active': route.path === '/scraping' }"
-        >
-          <SlidersHorizontal class="size-4" :stroke-width="1.75" />
-          Scrape profiles
-        </RouterLink>
-      </div>
-
-      <div class="mt-4 flex items-center justify-between px-3">
-        <span class="flex items-center gap-2">
-          <span class="size-1.5 rounded-full bg-emerald-500" />
-          <span class="eyebrow">SQLite · local</span>
-        </span>
-        <button
-          type="button"
-          class="grid size-7 place-items-center rounded-full text-ink-faint transition-colors hover:bg-surface-2 hover:text-ink"
-          :title="`Theme: ${themeLabel} — click to change`"
-          :aria-label="`Theme: ${themeLabel}. Change theme`"
-          @click="cycleTheme"
-        >
-          <component :is="themeIcon" class="size-3.5" />
-        </button>
+      <div class="mt-auto border-t border-line pt-4">
+        <div class="flex items-center justify-between px-3">
+          <span class="flex items-center gap-2">
+            <span class="size-1.5 rounded-full bg-emerald-500" />
+            <span class="eyebrow">SQLite · local</span>
+          </span>
+          <button
+            type="button"
+            class="grid size-7 place-items-center rounded-full text-ink-faint transition-colors hover:bg-surface-2 hover:text-ink"
+            :title="`Theme: ${themeLabel} — click to change`"
+            :aria-label="`Theme: ${themeLabel}. Change theme`"
+            @click="cycleTheme"
+          >
+            <component :is="themeIcon" class="size-3.5" />
+          </button>
+        </div>
       </div>
     </aside>
 
@@ -108,21 +90,15 @@ const isOverview = computed(() => route.path === '/')
           </span>
           <span class="font-display text-base">Knowledge Center</span>
         </RouterLink>
-        <div class="flex items-center gap-1.5">
-          <button
-            type="button"
-            class="grid size-8 place-items-center rounded-full text-ink-faint transition-colors hover:bg-surface-2 hover:text-ink"
-            :title="`Theme: ${themeLabel} — click to change`"
-            :aria-label="`Theme: ${themeLabel}. Change theme`"
-            @click="cycleTheme"
-          >
-            <component :is="themeIcon" class="size-4" />
-          </button>
-          <RouterLink to="/import" class="btn btn-primary btn-sm">
-            Import
-            <ArrowUpRight class="size-3.5" />
-          </RouterLink>
-        </div>
+        <button
+          type="button"
+          class="grid size-8 place-items-center rounded-full text-ink-faint transition-colors hover:bg-surface-2 hover:text-ink"
+          :title="`Theme: ${themeLabel} — click to change`"
+          :aria-label="`Theme: ${themeLabel}. Change theme`"
+          @click="cycleTheme"
+        >
+          <component :is="themeIcon" class="size-4" />
+        </button>
       </div>
       <nav class="flex gap-1 overflow-x-auto px-3 pb-2.5">
         <RouterLink
@@ -149,7 +125,7 @@ const isOverview = computed(() => route.path === '/')
     </header>
 
     <div class="lg:pl-[17rem]">
-      <main class="mx-auto w-full max-w-6xl px-5 pb-24 pt-8 sm:px-8 lg:px-12 lg:pt-14">
+      <main class="w-full px-5 pb-24 pt-8 sm:px-8 lg:px-10 lg:pt-10">
         <RouterView />
       </main>
     </div>

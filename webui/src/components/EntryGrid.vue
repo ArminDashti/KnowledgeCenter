@@ -60,7 +60,7 @@ const columns = 'md:grid-cols-[8.5rem_minmax(0,1.05fr)_minmax(0,1.55fr)_10rem]'
         @click="$emit('open', entry)"
       >
         <div class="flex items-center justify-between gap-3 md:block">
-          <CategoryChip v-if="showCategory" :category="entry.category" />
+          <CategoryChip v-if="showCategory" :category="entry.category" :label="entry.subcategory" />
           <span class="font-mono text-[10px] text-ink-faint md:hidden">
             {{ formatDate(entry.created_at) }}
           </span>

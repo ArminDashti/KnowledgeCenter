@@ -5,13 +5,15 @@ Vue 3 + Vite + TypeScript + Tailwind 4 PWA for the Knowledge Center API.
 ## Structure
 
 - `/` — overview: totals, four section cards, latest entries
-- `/topic/:key` — one section (`history`, `tech`, `science`, `engineering`) with a grid of
-  **Category · Title · Text · Created at**, search, and pagination
-- `/import` — submit a URL into a chosen section, watch recent imports
-- `/imports/:id` — one import with its entries and job status
-- `/scraping` — per-host CSS scrape profiles
+- `/topic/:key` — one section (`history`, `tech`, `science`, `engineering`) with a full-width
+  grid of **Category · Title · Text · Created at**, search, and pagination
 
-Each entry opens in a right-hand drawer with the full text and a link to the source.
+The Category column shows each entry's subcategory (for example `Propulsion` under Tech or
+`Military History` under History). Each entry opens in a right-hand drawer with the full text
+and a link to the source.
+
+The UI is browse-only. Content is added through the API, for example
+`POST /api/entries` with `{ "title", "text", "category", "subcategory", "url" }`.
 
 ## Setup
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowUpRight, RefreshCw, Search, X } from 'lucide-vue-next'
+import { RefreshCw, Search, X } from 'lucide-vue-next'
 import { listEntries, type EntrySummary } from '@/api/client'
 import EntryGrid from '@/components/EntryGrid.vue'
 import EntryDrawer from '@/components/EntryDrawer.vue'
@@ -91,13 +91,9 @@ async function reload() {
 
 <template>
   <div v-if="meta">
-    <header>
-      <p class="eyebrow">Section {{ meta.index }} — {{ meta.label }}</p>
-      <h1 class="mt-4 font-display text-5xl tracking-[-0.02em] sm:text-6xl">{{ meta.label }}</h1>
-      <p class="mt-4 max-w-xl text-[15px] leading-7 text-ink-soft">{{ meta.description }}</p>
-    </header>
+    <h1 class="sr-only">{{ meta.label }}</h1>
 
-    <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <label class="relative block w-full sm:max-w-xs">
         <Search
           class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-faint"
@@ -133,13 +129,6 @@ async function reload() {
           <RefreshCw class="size-3.5" :class="{ 'animate-spin': loading }" />
           Refresh
         </button>
-        <RouterLink
-          :to="`/import?category=${meta.key}`"
-          class="btn btn-primary btn-sm"
-        >
-          Import
-          <ArrowUpRight class="size-3.5" />
-        </RouterLink>
       </div>
     </div>
 
@@ -155,12 +144,9 @@ async function reload() {
             {{
               q
                 ? 'Try a different word, or clear the search to see everything in this section.'
-                : 'Import a page into this section and its text will show up in the grid.'
+                : 'Nothing has been added to this section yet.'
             }}
           </p>
-          <RouterLink v-if="!q" :to="`/import?category=${meta.key}`" class="btn btn-primary mt-6">
-            Import into {{ meta.label }}
-          </RouterLink>
         </template>
       </EntryGrid>
     </div>

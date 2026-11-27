@@ -105,6 +105,7 @@ func (a *API) CreateEntry(c *gin.Context) {
 	req.Title = strings.TrimSpace(req.Title)
 	req.Text = strings.TrimSpace(req.Text)
 	req.Category = strings.TrimSpace(req.Category)
+	req.Subcategory = strings.TrimSpace(req.Subcategory)
 	if req.Title == "" || req.Text == "" {
 		c.JSON(http.StatusBadRequest, models.ErrorResponse{Error: "title and text cannot be blank"})
 		return
@@ -114,7 +115,7 @@ func (a *API) CreateEntry(c *gin.Context) {
 		return
 	}
 
-	entry, err := a.store.CreateEntry(c.Request.Context(), models.Category(req.Category), req.URL, req.Title, req.Text)
+	entry, err := a.store.CreateEntry(c.Request.Context(), models.Category(req.Category), req.Subcategory, req.URL, req.Title, req.Text)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, models.ErrorResponse{Error: err.Error()})
 		return

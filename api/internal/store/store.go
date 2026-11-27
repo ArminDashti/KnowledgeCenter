@@ -145,7 +145,7 @@ func (s *Store) DeleteImport(ctx context.Context, id string) error {
 func scanEntrySummary(row interface{ Scan(...any) error }) (*models.EntrySummary, error) {
 	var item models.EntrySummary
 	var createdAt int64
-	err := row.Scan(&item.ID, &item.ImportID, &item.Category, &item.URL, &item.Title, &item.Text, &createdAt)
+	err := row.Scan(&item.ID, &item.ImportID, &item.Category, &item.Subcategory, &item.URL, &item.Title, &item.Text, &createdAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -191,7 +191,7 @@ func (s *Store) ListEntries(ctx context.Context, category, search string, limit,
 	}
 
 	query := `
-		SELECT id, import_id, category, url, title, substr(text, 1, 420), created_at
+		SELECT id, import_id, category, subcategory, url, title, substr(text, 1, 420), created_at
 		FROM entries` + clause + `
 		ORDER BY created_at DESC, rowid DESC
 		LIMIT ? OFFSET ?`
@@ -218,10 +218,10 @@ func (s *Store) GetEntry(ctx context.Context, id string) (*models.Entry, error) 
 	var entry models.Entry
 	var createdAt int64
 	err := s.db.QueryRowContext(ctx, `
-		SELECT id, import_id, category, url, title, text, html, created_at
+		SELECT id, import_id, category, subcategory, url, title, text, html, created_at
 		FROM entries WHERE id = ?
 	`, id).Scan(
-		&entry.ID, &entry.ImportID, &entry.Category, &entry.URL, &entry.Title,
+		&entry.ID, &entry.ImportID, &entry.Category, &entry.Subcategory, &entry.URL, &entry.Title,
 		&entry.Text, &entry.HTML, &createdAt,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -236,7 +236,7 @@ func (s *Store) GetEntry(ctx context.Context, id string) (*models.Entry, error) 
 
 func (s *Store) ListEntriesByImport(ctx context.Context, importID string) ([]models.EntrySummary, error) {
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT id, import_id, category, url, title, substr(text, 1, 420), created_at
+		SELECT id, import_id, category, subcategory, url, title, substr(text, 1, 420), created_at
 		FROM entries WHERE import_id = ?
 		ORDER BY created_at ASC, rowid ASC
 	`, importID)
@@ -266,11 +266,12 @@ func (s *Store) InsertEntry(ctx context.Context, importID string, category model
 
 // CreateEntry stores a curated entry together with a completed one-page
 // import row, so it appears in the archive without running the scraper.
-func (s *Store) CreateEntry(ctx context.Context, category models.Category, rawURL, title, text string) (*models.EntrySummary, error) {
+func (s *Store) CreateEntry(ctx context.Context, category models.Category, subcategory, rawURL, title, text string) (*models.EntrySummary, error) {
 	now := time.Now().UTC()
 	importID := uuid.NewString()
 	entryID := uuid.NewString()
 	rawURL = strings.TrimSpace(rawURL)
+	subcategory = strings.TrimSpace(subcategory)
 	host := ""
 	if parsed, err := url.Parse(rawURL); err == nil {
 		host = strings.ToLower(parsed.Hostname())
@@ -289,9 +290,9 @@ func (s *Store) CreateEntry(ctx context.Context, category models.Category, rawUR
 		return nil, fmt.Errorf("insert entry import: %w", err)
 	}
 	if _, err := tx.ExecContext(ctx, `
-		INSERT INTO entries (id, import_id, category, url, title, text, html, created_at)
-		VALUES (?, ?, ?, ?, ?, ?, '', ?)
-	`, entryID, importID, category, rawURL, title, text, toMillis(now)); err != nil {
+		INSERT INTO entries (id, import_id, category, subcategory, url, title, text, html, created_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, '', ?)
+	`, entryID, importID, category, subcategory, rawURL, title, text, toMillis(now)); err != nil {
 		return nil, fmt.Errorf("insert entry: %w", err)
 	}
 	if err := tx.Commit(); err != nil {
@@ -299,13 +300,14 @@ func (s *Store) CreateEntry(ctx context.Context, category models.Category, rawUR
 	}
 
 	return &models.EntrySummary{
-		ID:        entryID,
-		ImportID:  importID,
-		Category:  category,
-		URL:       rawURL,
-		Title:     title,
-		Text:      text,
-		CreatedAt: now,
+		ID:          entryID,
+		ImportID:    importID,
+		Category:    category,
+		Subcategory: subcategory,
+		URL:         rawURL,
+		Title:       title,
+		Text:        text,
+		CreatedAt:   now,
 	}, nil
 }
 
