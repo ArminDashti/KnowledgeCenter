@@ -15,7 +15,7 @@ withDefaults(
 
 defineEmits<{ open: [entry: EntrySummary] }>()
 
-const columns = 'md:grid-cols-[8.5rem_minmax(0,1.05fr)_minmax(0,1.55fr)_10rem]'
+const columns = 'md:grid-cols-[11rem_minmax(0,1.05fr)_minmax(0,1.5fr)_10rem]'
 </script>
 
 <template>
