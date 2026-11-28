@@ -13,8 +13,8 @@ $ErrorActionPreference = 'Stop'
 $ApiPort = 4005
 $WebUiPort = 4006
 $Root = $PSScriptRoot
-$ApiDir = Join-Path $Root 'knowledge-center-api'
-$WebDir = Join-Path $Root 'knowledge-center-webui'
+$ApiDir = Join-Path $Root 'api'
+$WebDir = Join-Path $Root 'webui'
 $StateDir = Join-Path $Root '.armin\deploy\local-windows-hmr'
 $LogDir = Join-Path $StateDir 'logs'
 $StatePath = Join-Path $StateDir 'state.json'
@@ -108,54 +108,6 @@ function Resolve-AirPath {
     throw "Missing 'air'. Install with: go install github.com/air-verse/air@latest"
 }
 
-function Test-TcpOpen([string]$HostName, [int]$Port) {
-    try {
-        $client = New-Object System.Net.Sockets.TcpClient
-        $iar = $client.BeginConnect($HostName, $Port, $null, $null)
-        $ok = $iar.AsyncWaitHandle.WaitOne(800)
-        if (-not $ok) {
-            $client.Close()
-            return $false
-        }
-        $client.EndConnect($iar)
-        $client.Close()
-        return $true
-    } catch {
-        return $false
-    }
-}
-
-function Ensure-Postgres {
-    if (Test-TcpOpen -HostName '127.0.0.1' -Port 5434) {
-        Write-Ok "Postgres already accepting connections on 127.0.0.1:5434"
-        return
-    }
-    $compose = Join-Path $ApiDir 'docker-compose.yml'
-    $docker = Get-Command docker -ErrorAction SilentlyContinue
-    if (-not $docker -or -not (Test-Path -LiteralPath $compose)) {
-        throw "Postgres is not listening on 127.0.0.1:5434. Start it, then re-run this script."
-    }
-    Write-Step "Starting Postgres via docker compose (host 5434)"
-    & docker network create knowledge-center-net 2>$null | Out-Null
-    Push-Location $ApiDir
-    try {
-        & docker compose up -d postgres
-        if ($LASTEXITCODE -ne 0) {
-            throw "docker compose up -d postgres failed."
-        }
-    } finally {
-        Pop-Location
-    }
-    for ($i = 1; $i -le 30; $i++) {
-        if (Test-TcpOpen -HostName '127.0.0.1' -Port 5434) {
-            Write-Ok "Postgres is ready on 127.0.0.1:5434"
-            return
-        }
-        Start-Sleep -Seconds 1
-    }
-    throw "Postgres did not become ready on 127.0.0.1:5434."
-}
-
 function Start-LoggedWatcher {
     param(
         [string]$FilePath,
@@ -205,7 +157,6 @@ New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 
 Stop-PortOccupants -Port $ApiPort
 Stop-PortOccupants -Port $WebUiPort
-Ensure-Postgres
 
 $cors = @(
     "http://localhost:$WebUiPort",
@@ -215,6 +166,7 @@ $cors = @(
 ) -join ','
 
 $env:HTTP_ADDR = ":$ApiPort"
+$env:SQLITE_PATH = Join-Path $ApiDir 'data\knowledge.db'
 $env:CORS_ORIGINS = $cors
 $env:WEBUI_PORT = "$WebUiPort"
 $env:API_PROXY_TARGET = "http://127.0.0.1:$ApiPort"
@@ -245,7 +197,7 @@ Wait-Port -Port $WebUiPort -Name 'WebUI'
 
 $state = [ordered]@{
     stack_name = 'knowledge-center'
-    ports      = @{ api = $ApiPort; webui = $WebUiPort; postgres = 5434 }
+    ports      = @{ api = $ApiPort; webui = $WebUiPort }
     pids       = @{ api = $apiProc.Id; webui = $webProc.Id }
     commands   = @{ api = 'air'; webui = 'npm run dev' }
 }

@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--ff-sans);
+  --font-display: var(--ff-display);
+  --font-mono: var(--ff-mono);
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-on-brand: var(--on-brand);
+
+  /* Compatibility aliases for the existing UI primitives. */
+  --color-background: var(--canvas);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-primary: var(--brand);
+  --color-primary-foreground: var(--on-brand);
+  --color-border: var(--line);
+  --color-accent: var(--surface-2);
+  --color-accent-foreground: var(--ink);
+  --color-muted: var(--surface-2);
+  --color-muted-foreground: var(--ink-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--on-brand);
+}
+
+:root {
+  color-scheme: light dark;
+
+  --ff-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --ff-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+  --ff-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  --canvas: light-dark(oklch(0.971 0.006 85), oklch(0.178 0.006 75));
+  --surface: light-dark(oklch(0.994 0.003 85), oklch(0.216 0.007 75));
+  --surface-2: light-dark(oklch(0.951 0.008 85), oklch(0.258 0.008 75));
+  --ink: light-dark(oklch(0.225 0.012 75), oklch(0.94 0.008 85));
+  --ink-soft: light-dark(oklch(0.495 0.014 75), oklch(0.73 0.011 85));
+  --ink-faint: light-dark(oklch(0.635 0.012 75), oklch(0.6 0.011 85));
+  --line: light-dark(oklch(0.9 0.008 85), oklch(0.298 0.008 75));
+  --line-strong: light-dark(oklch(0.828 0.011 85), oklch(0.382 0.01 75));
+  --brand: light-dark(oklch(0.47 0.105 258), oklch(0.74 0.09 258));
+  --brand-strong: light-dark(oklch(0.4 0.11 258), oklch(0.8 0.09 258));
+  --on-brand: light-dark(oklch(0.985 0.003 258), oklch(0.17 0.01 258));
+  --destructive: light-dark(oklch(0.55 0.19 27), oklch(0.68 0.17 27));
+
+  --topic-history: light-dark(oklch(0.565 0.135 45), oklch(0.74 0.12 48));
+  --topic-tech: light-dark(oklch(0.505 0.135 262), oklch(0.73 0.11 262));
+  --topic-science: light-dark(oklch(0.515 0.095 185), oklch(0.73 0.085 185));
+  --topic-engineering: light-dark(oklch(0.575 0.105 78), oklch(0.76 0.1 82));
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background:
+    radial-gradient(60rem 40rem at 0% -10%, color-mix(in oklab, var(--surface-2) 90%, transparent), transparent 60%),
+    radial-gradient(50rem 30rem at 100% 0%, color-mix(in oklab, var(--surface) 70%, transparent), transparent 55%),
+    var(--canvas);
+  color: var(--ink);
+  font-family: var(--ff-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--brand) 22%, transparent);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid var(--canvas);
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+
+  .eyebrow {
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-ink-faint;
+  }
+
+  .btn {
+    @apply inline-flex h-10 select-none items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-ink text-canvas hover:opacity-90 active:scale-[0.98];
+  }
+  .btn-outline {
+    @apply border border-line-strong bg-transparent text-ink hover:bg-surface-2 active:scale-[0.98];
+  }
+  .btn-ghost {
+    @apply text-ink-soft hover:bg-surface-2 hover:text-ink;
+  }
+  .btn-sm {
+    @apply h-8 gap-1.5 px-3 text-xs;
+  }
+
+  .field {
+    @apply h-11 w-full rounded-xl border border-line bg-surface px-4 text-sm text-ink transition-colors placeholder:text-ink-faint focus:border-line-strong focus:outline-none focus:ring-2 focus:ring-brand/15;
+  }
+
+  .label {
+    @apply mb-2 block text-[11px] font-medium uppercase tracking-[0.14em] text-ink-faint;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface-2 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-soft;
+  }
+
+  .chip-history {
+    color: var(--topic-history);
+    border-color: color-mix(in oklab, var(--topic-history) 30%, transparent);
+    background: color-mix(in oklab, var(--topic-history) 9%, transparent);
+  }
+  .chip-tech {
+    color: var(--topic-tech);
+    border-color: color-mix(in oklab, var(--topic-tech) 30%, transparent);
+    background: color-mix(in oklab, var(--topic-tech) 9%, transparent);
+  }
+  .chip-science {
+    color: var(--topic-science);
+    border-color: color-mix(in oklab, var(--topic-science) 30%, transparent);
+    background: color-mix(in oklab, var(--topic-science) 9%, transparent);
+  }
+  .chip-engineering {
+    color: var(--topic-engineering);
+    border-color: color-mix(in oklab, var(--topic-engineering) 32%, transparent);
+    background: color-mix(in oklab, var(--topic-engineering) 10%, transparent);
+  }
+
+  .nav-link {
+    @apply flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink;
+  }
+  .nav-link.is-active {
+    @apply bg-surface text-ink;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+}
+
+/* Drawer */
+.drawer-enter-active,
+.drawer-leave-active {
+  transition: opacity 0.22s ease;
+}
+.drawer-enter-active .drawer-panel,
+.drawer-leave-active .drawer-panel {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.drawer-enter-from,
+.drawer-leave-to {
+  opacity: 0;
+}
+.drawer-enter-from .drawer-panel,
+.drawer-leave-to .drawer-panel {
+  transform: translateX(32px);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.18s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}

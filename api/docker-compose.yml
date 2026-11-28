@@ -1,0 +1,26 @@
+name: knowledge-center
+
+services:
+  api:
+    build: .
+    image: ${IMAGE_TAG:-knowledge-center-api:latest}
+    container_name: knowledge-center-api
+    restart: unless-stopped
+    environment:
+      HTTP_ADDR: ":8091"
+      SQLITE_PATH: /data/knowledge.db
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5198}
+    ports:
+      - "${PUBLISH_PORT:-8091}:8091"
+    volumes:
+      - knowledge_center_data:/data
+    networks:
+      - app_net
+
+volumes:
+  knowledge_center_data:
+
+networks:
+  app_net:
+    name: ${DOCKER_NETWORK:-knowledge-center-net}
+    external: true
