@@ -13,6 +13,7 @@
     "@vueuse/core": "^13.5.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "leaflet": "^1.9.4",
     "lucide-vue-next": "^0.525.0",
     "reka-ui": "^2.4.1",
     "tailwind-merge": "^3.3.1",
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.11",
+    "@types/leaflet": "^1.9.16",
     "@types/node": "^22.16.5",
     "@vitejs/plugin-vue": "^6.0.0",
     "tailwindcss": "^4.1.11",

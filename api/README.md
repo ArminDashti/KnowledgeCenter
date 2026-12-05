@@ -61,3 +61,40 @@ docker compose up -d --build
 ```
 
 The SQLite file is kept in the `knowledge_center_data` volume.
+
+## Quiz, auth, and geography
+
+The same database and API now also serve the CS quiz and the geography (flag + map) quiz.
+
+Configuration adds:
+
+```
+JWT_SECRET=change-me-placeholder
+INVITE_CODE=knowledge
+ADMIN_EMAIL=admin@example.com
+UPLOAD_DIR=uploads
+```
+
+Auth is a Bearer JWT; passwords are bcrypt hashed; signup requires the invite code
+stored in `settings`. A user whose email matches `ADMIN_EMAIL` is promoted to admin.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST | `/api/auth/register`, `/api/auth/login` | Returns `{ token, user }` |
+| GET | `/api/auth/me` | Current user (auth) |
+| PATCH | `/api/account` | Profile fields (auth) |
+| POST | `/api/account/avatar`, `/api/account/password` | Auth |
+| DELETE | `/api/account` | Auth |
+| GET | `/api/profiles/:username` | Public profile with scores |
+| GET | `/api/quizzes`, `/api/quizzes/:slug` | Public quiz metadata |
+| GET | `/api/quizzes/:slug/play` | Questions without answers (auth) |
+| POST | `/api/quizzes/:slug/submit` | Grades and stores a score (auth) |
+| GET | `/api/geo/countries` | Country id/name/iso |
+| GET | `/api/geo/countries/geojson` | Embedded FeatureCollection |
+| GET | `/api/geo/countries/:id/neighbors` | Land neighbors |
+| GET | `/api/scores?quiz_type=flag|map` | Public geography scoreboard |
+| POST | `/api/scores` | Stores a geography score (auth) |
+| GET/POST/PATCH/DELETE | `/api/admin/...` | Quiz and question CRUD, invite code (admin) |
+
+`countries.geojson` ships inside the binary with `go:embed`; no runtime fetch.
+Uploaded avatars are served from `UPLOAD_DIR` at `/uploads/`.

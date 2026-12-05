@@ -42,3 +42,17 @@ compose service:
 docker network create knowledge-center-net
 docker compose up -d --build
 ```
+
+## Quiz routes
+
+The knowledge pages are unchanged. Added routes:
+
+- `/quiz` and `/quiz/:slug` — CS quiz list and play
+- `/geo/flag` — flag quiz
+- `/geo/map` — Leaflet map quiz (countries GeoJSON served by the API)
+- `/scores` — geography score board
+- `/login`, `/signup`, `/account`, `/profile/:username`
+- `/admin`, `/admin/add-quiz`, `/admin/quiz/:slug/questions` — admin management
+
+Shared UI primitives and design tokens are reused; the knowledge pages keep their existing
+layout. Navigation adds a Play group and account links. Phase 2 is the visual redesign.

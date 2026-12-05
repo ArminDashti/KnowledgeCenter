@@ -1,5 +1,5 @@
-tmp
-data
+/tmp
+/data
 .git
 .gitignore
 *.exe

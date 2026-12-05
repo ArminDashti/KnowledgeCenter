@@ -1,16 +1,24 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { useTopics } from '@/composables/useTopics'
 import { useTheme } from '@/composables/useTheme'
+import { useAuth } from '@/composables/useAuth'
 import { countFor, TOPICS } from '@/lib/topics'
 
 const route = useRoute()
+const router = useRouter()
 const { topics } = useTopics()
 const { icon: themeIcon, label: themeLabel, cycle: cycleTheme } = useTheme()
+const { user, isAuthenticated, isAdmin, logout } = useAuth()
 
 const totalEntries = computed(() => topics.value.reduce((sum, topic) => sum + topic.count, 0))
 const isOverview = computed(() => route.path === '/')
+
+function onLogout() {
+  logout()
+  void router.push('/')
+}
 </script>
 
 <template>
@@ -59,7 +67,65 @@ const isOverview = computed(() => route.path === '/')
             {{ countFor(topics, topic.key) }}
           </span>
         </RouterLink>
+
+        <p class="eyebrow px-3 pb-2 pt-6">Play</p>
+
+        <RouterLink to="/quiz" class="nav-link" :class="{ 'is-active': route.path.startsWith('/quiz') }">
+          <span class="grid size-4 place-items-center">
+            <span class="size-1.5 rounded-full bg-current" />
+          </span>
+          CS quizzes
+        </RouterLink>
+        <RouterLink to="/geo/flag" class="nav-link" :class="{ 'is-active': route.path === '/geo/flag' }">
+          <span class="grid size-4 place-items-center">
+            <span class="size-1.5 rounded-full bg-current" />
+          </span>
+          Flag quiz
+        </RouterLink>
+        <RouterLink to="/geo/map" class="nav-link" :class="{ 'is-active': route.path === '/geo/map' }">
+          <span class="grid size-4 place-items-center">
+            <span class="size-1.5 rounded-full bg-current" />
+          </span>
+          Map quiz
+        </RouterLink>
+        <RouterLink to="/scores" class="nav-link" :class="{ 'is-active': route.path === '/scores' }">
+          <span class="grid size-4 place-items-center">
+            <span class="size-1.5 rounded-full bg-current" />
+          </span>
+          Score board
+        </RouterLink>
+        <RouterLink v-if="isAdmin" to="/admin" class="nav-link" :class="{ 'is-active': route.path.startsWith('/admin') }">
+          <span class="grid size-4 place-items-center">
+            <span class="size-1.5 rounded-full bg-current" />
+          </span>
+          Management
+        </RouterLink>
       </nav>
+
+      <div class="mt-6 space-y-1 border-t border-line pt-4">
+        <template v-if="isAuthenticated">
+          <RouterLink
+            v-if="user?.username"
+            :to="`/profile/${user.username}`"
+            class="nav-link"
+            :class="{ 'is-active': route.path === `/profile/${user.username}` }"
+          >
+            Profile
+          </RouterLink>
+          <RouterLink to="/account" class="nav-link" :class="{ 'is-active': route.path === '/account' }">
+            Account
+          </RouterLink>
+          <button type="button" class="nav-link w-full text-left" @click="onLogout">Log out</button>
+        </template>
+        <template v-else>
+          <RouterLink to="/login" class="nav-link" :class="{ 'is-active': route.path === '/login' }">
+            Log in
+          </RouterLink>
+          <RouterLink to="/signup" class="nav-link" :class="{ 'is-active': route.path === '/signup' }">
+            Sign up
+          </RouterLink>
+        </template>
+      </div>
 
       <div class="mt-auto border-t border-line pt-4">
         <div class="flex items-center justify-between px-3">
@@ -120,6 +186,34 @@ const isOverview = computed(() => route.path === '/')
           "
         >
           {{ topic.label }}
+        </RouterLink>
+        <RouterLink
+          to="/quiz"
+          class="shrink-0 rounded-full px-3 py-1.5 text-xs transition-colors"
+          :class="route.path.startsWith('/quiz') ? 'bg-ink text-canvas' : 'text-ink-soft hover:bg-surface-2'"
+        >
+          CS
+        </RouterLink>
+        <RouterLink
+          to="/geo/flag"
+          class="shrink-0 rounded-full px-3 py-1.5 text-xs transition-colors"
+          :class="route.path === '/geo/flag' ? 'bg-ink text-canvas' : 'text-ink-soft hover:bg-surface-2'"
+        >
+          Flags
+        </RouterLink>
+        <RouterLink
+          to="/geo/map"
+          class="shrink-0 rounded-full px-3 py-1.5 text-xs transition-colors"
+          :class="route.path === '/geo/map' ? 'bg-ink text-canvas' : 'text-ink-soft hover:bg-surface-2'"
+        >
+          Map
+        </RouterLink>
+        <RouterLink
+          to="/scores"
+          class="shrink-0 rounded-full px-3 py-1.5 text-xs transition-colors"
+          :class="route.path === '/scores' ? 'bg-ink text-canvas' : 'text-ink-soft hover:bg-surface-2'"
+        >
+          Scores
         </RouterLink>
       </nav>
     </header>
