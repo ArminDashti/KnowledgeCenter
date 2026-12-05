@@ -1,12 +1,16 @@
 package handlers
 
 import (
+	"database/sql"
 	"errors"
 	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
 
+	"github.com/ArminDashti/knowledge-center-api/internal/auth"
+	"github.com/ArminDashti/knowledge-center-api/internal/config"
+	"github.com/ArminDashti/knowledge-center-api/internal/data"
 	"github.com/ArminDashti/knowledge-center-api/internal/models"
 	"github.com/ArminDashti/knowledge-center-api/internal/store"
 	"github.com/ArminDashti/knowledge-center-api/internal/worker"
@@ -14,12 +18,15 @@ import (
 )
 
 type API struct {
-	store  *store.Store
-	worker *worker.Worker
+	store     *store.Store
+	worker    *worker.Worker
+	db        *sql.DB
+	cfg       config.Config
+	countries *data.Store
 }
 
-func New(st *store.Store, w *worker.Worker) *API {
-	return &API{store: st, worker: w}
+func New(st *store.Store, w *worker.Worker, conn *sql.DB, cfg config.Config, countries *data.Store) *API {
+	return &API{store: st, worker: w, db: conn, cfg: cfg, countries: countries}
 }
 
 func (a *API) Register(r *gin.Engine) {
@@ -27,6 +34,7 @@ func (a *API) Register(r *gin.Engine) {
 
 	api := r.Group("/api")
 	{
+		// Knowledge library (unchanged).
 		api.GET("/topics", a.ListTopics)
 
 		api.GET("/entries", a.ListEntries)
@@ -43,6 +51,49 @@ func (a *API) Register(r *gin.Engine) {
 		api.GET("/scrape-profiles/:id", a.GetProfile)
 		api.PUT("/scrape-profiles/:id", a.UpdateProfile)
 		api.DELETE("/scrape-profiles/:id", a.DeleteProfile)
+
+		// Auth and public quiz surface.
+		api.POST("/auth/register", a.RegisterUser)
+		api.POST("/auth/login", a.Login)
+		api.GET("/profiles/:username", a.GetPublicProfile)
+		api.GET("/quizzes", a.ListQuizzes)
+		api.GET("/quizzes/:slug", a.GetQuiz)
+		api.GET("/scores", a.ListScores)
+
+		// Geography data.
+		api.GET("/geo/countries", a.ListCountries)
+		api.GET("/geo/countries/geojson", a.CountriesGeoJSON)
+		api.GET("/geo/countries/:id/neighbors", a.CountryNeighbors)
+
+		authed := api.Group("")
+		authed.Use(auth.Middleware(a.cfg.JWTSecret))
+		{
+			authed.GET("/auth/me", a.Me)
+			authed.PATCH("/account", a.UpdateAccount)
+			authed.POST("/account/avatar", a.UploadAvatar)
+			authed.POST("/account/password", a.ChangePassword)
+			authed.DELETE("/account", a.DeleteAccount)
+
+			authed.GET("/quizzes/:slug/play", a.PlayQuiz)
+			authed.POST("/quizzes/:slug/submit", a.SubmitQuiz)
+			authed.POST("/scores", a.CreateScore)
+
+			admin := authed.Group("/admin")
+			admin.Use(auth.RequireAdmin())
+			{
+				admin.GET("/invite-code", a.GetInviteCode)
+				admin.PUT("/invite-code", a.UpdateInviteCode)
+				admin.GET("/quizzes", a.AdminListQuizzes)
+				admin.POST("/quizzes", a.AdminCreateQuiz)
+				admin.PATCH("/quizzes/:slug", a.AdminUpdateQuiz)
+				admin.DELETE("/quizzes/:slug", a.AdminDeleteQuiz)
+				admin.GET("/quizzes/:slug/questions", a.AdminListQuestions)
+				admin.GET("/quizzes/:slug/questions/similar", a.AdminFindSimilarQuestions)
+				admin.POST("/quizzes/:slug/questions", a.AdminCreateQuestion)
+				admin.PATCH("/quizzes/:slug/questions/:id", a.AdminUpdateQuestion)
+				admin.DELETE("/quizzes/:slug/questions/:id", a.AdminDeleteQuestion)
+			}
+		}
 	}
 }
 

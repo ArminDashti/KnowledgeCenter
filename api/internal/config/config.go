@@ -11,6 +11,10 @@ type Config struct {
 	DBPath      string
 	HTTPAddr    string
 	CORSOrigins []string
+	JWTSecret   string
+	InviteCode  string
+	AdminEmail  string
+	UploadDir   string
 }
 
 func Load() Config {
@@ -20,12 +24,25 @@ func Load() Config {
 		DBPath:      strings.TrimSpace(os.Getenv("SQLITE_PATH")),
 		HTTPAddr:    strings.TrimSpace(os.Getenv("HTTP_ADDR")),
 		CORSOrigins: defaultCORSOrigins(),
+		JWTSecret:   strings.TrimSpace(os.Getenv("JWT_SECRET")),
+		InviteCode:  strings.TrimSpace(os.Getenv("INVITE_CODE")),
+		AdminEmail:  strings.ToLower(strings.TrimSpace(os.Getenv("ADMIN_EMAIL"))),
+		UploadDir:   strings.TrimSpace(os.Getenv("UPLOAD_DIR")),
 	}
 	if cfg.DBPath == "" {
 		cfg.DBPath = "data/knowledge.db"
 	}
 	if cfg.HTTPAddr == "" {
 		cfg.HTTPAddr = ":8091"
+	}
+	if cfg.JWTSecret == "" {
+		cfg.JWTSecret = "dev-jwt-secret-change-me"
+	}
+	if cfg.InviteCode == "" {
+		cfg.InviteCode = "knowledge"
+	}
+	if cfg.UploadDir == "" {
+		cfg.UploadDir = "uploads"
 	}
 	if extra := splitCSV(os.Getenv("CORS_ORIGINS")); len(extra) > 0 {
 		cfg.CORSOrigins = uniqueStrings(append(cfg.CORSOrigins, extra...))
@@ -41,6 +58,8 @@ func defaultCORSOrigins() []string {
 		"http://127.0.0.1:4173",
 		"http://localhost:4006",
 		"http://127.0.0.1:4006",
+		"http://localhost:5198",
+		"http://127.0.0.1:5198",
 	}
 }
 

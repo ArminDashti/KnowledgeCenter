@@ -6,10 +6,12 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
 	"github.com/ArminDashti/knowledge-center-api/internal/config"
+	"github.com/ArminDashti/knowledge-center-api/internal/data"
 	"github.com/ArminDashti/knowledge-center-api/internal/db"
 	"github.com/ArminDashti/knowledge-center-api/internal/handlers"
 	"github.com/ArminDashti/knowledge-center-api/internal/scraper"
@@ -35,21 +37,47 @@ func main() {
 		log.Fatalf("migrate: %v", err)
 	}
 
+	if _, err := conn.ExecContext(ctx, `
+		INSERT INTO settings (key, value) VALUES ('invite_code', ?)
+		ON CONFLICT (key) DO NOTHING
+	`, cfg.InviteCode); err != nil {
+		log.Fatalf("seed invite code: %v", err)
+	}
+	if cfg.AdminEmail != "" {
+		if _, err := conn.ExecContext(ctx, `
+			UPDATE users SET is_admin = 1 WHERE LOWER(email) = LOWER(?)
+		`, cfg.AdminEmail); err != nil {
+			log.Fatalf("promote admin: %v", err)
+		}
+	}
+
+	countries, err := data.Load()
+	if err != nil {
+		log.Fatalf("load countries: %v", err)
+	}
+
+	if err := os.MkdirAll(filepath.Join(cfg.UploadDir, "avatars"), 0o755); err != nil {
+		log.Fatalf("upload dir: %v", err)
+	}
+
 	st := store.New(conn)
 	sc := scraper.New()
 	w := worker.New(st, sc, 64)
 	w.Start(ctx)
 
 	r := gin.Default()
+	api := handlers.New(st, w, conn, cfg, countries)
+	r.Use(api.RecordVisit())
 	r.Use(cors.New(cors.Config{
 		AllowOrigins:     cfg.CORSOrigins,
-		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-		AllowHeaders:     []string{"Origin", "Content-Type", "Accept"},
+		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
+		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization"},
+		ExposeHeaders:    []string{"Content-Length"},
 		AllowCredentials: false,
 		MaxAge:           12 * time.Hour,
 	}))
 
-	api := handlers.New(st, w)
+	r.Static("/uploads", cfg.UploadDir)
 	api.Register(r)
 
 	srv := &http.Server{

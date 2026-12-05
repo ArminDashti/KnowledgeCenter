@@ -1,0 +1,22 @@
+INSERT OR IGNORE INTO questions (id, quiz_id, prompt, option_a, option_b, option_c, option_d, correct_index, sort_order)
+VALUES
+    ('csharp-q01', '10000000-0000-4000-8000-000000000001', 'What keyword declares a constant in C#?', 'const', 'readonly', 'static', 'fixed', 0, 1),
+    ('csharp-q02', '10000000-0000-4000-8000-000000000001', 'Which type is a reference type?', 'int', 'bool', 'string', 'decimal', 2, 2),
+    ('csharp-q03', '10000000-0000-4000-8000-000000000001', 'What does async methods typically return?', 'void only', 'Task or Task<T>', 'Thread', 'IEnumerable', 1, 3),
+    ('csharp-q04', '10000000-0000-4000-8000-000000000001', 'Which access modifier is most restrictive?', 'public', 'internal', 'protected', 'private', 3, 4),
+    ('dotnet-q01', '10000000-0000-4000-8000-000000000002', 'Which package builds ASP.NET Core web APIs?', 'System.Web', 'Microsoft.AspNetCore.App', 'WinForms', 'WPF', 1, 1),
+    ('dotnet-q02', '10000000-0000-4000-8000-000000000002', 'What registers services for DI in Program.cs?', 'builder.Services', 'app.Use', 'MapGet', 'AddControllers only', 0, 2),
+    ('dotnet-q03', '10000000-0000-4000-8000-000000000002', 'EF Core is primarily used for?', 'UI rendering', 'ORM / data access', 'CSS bundling', 'DNS lookup', 1, 3),
+    ('dotnet-q04', '10000000-0000-4000-8000-000000000002', 'Minimal APIs typically map routes with?', 'MapGet/MapPost', 'Page_Load', 'Global.asax', 'WebForms', 0, 4),
+    ('python-q01', '10000000-0000-4000-8000-000000000003', 'Which creates a virtual environment (3.3+)?', 'pip freeze', 'python -m venv', 'npm init', 'go mod', 1, 1),
+    ('python-q02', '10000000-0000-4000-8000-000000000003', 'What is the correct list comprehension for squares?', '[x^2 for x in range(5)]', '[x**2 for x in range(5)]', '{x**2 for x}', '(x**2)', 1, 2),
+    ('python-q03', '10000000-0000-4000-8000-000000000003', 'Which keyword handles exceptions?', 'catch', 'except', 'rescue', 'trap', 1, 3),
+    ('python-q04', '10000000-0000-4000-8000-000000000003', 'What does PEP 8 primarily cover?', 'Networking', 'Style guide', 'Packaging only', 'Async IO only', 1, 4),
+    ('sql-server-q01', '10000000-0000-4000-8000-000000000004', 'Which clause filters rows before grouping?', 'HAVING', 'WHERE', 'ORDER BY', 'GROUP BY', 1, 1),
+    ('sql-server-q02', '10000000-0000-4000-8000-000000000004', 'What does NOLOCK roughly mean?', 'Serializable', 'Read uncommitted / dirty reads allowed', 'Exclusive lock', 'Snapshot only', 1, 2),
+    ('sql-server-q03', '10000000-0000-4000-8000-000000000004', 'Which statement creates a stored procedure?', 'CREATE PROC / PROCEDURE', 'MAKE SP', 'NEW PROCEDURE', 'DEFINE PROC', 0, 3),
+    ('sql-server-q04', '10000000-0000-4000-8000-000000000004', 'What is a clustered index typically tied to?', 'Every nonclustered key', 'The physical row order of the table', 'Only views', 'Only temp tables', 1, 4),
+    ('js-q01', '10000000-0000-4000-8000-000000000005', 'Which keyword declares a block-scoped variable?', 'var', 'let', 'function', 'with', 1, 1),
+    ('js-q02', '10000000-0000-4000-8000-000000000005', 'What does === compare?', 'Value only', 'Value and type', 'References only', 'Prototypes only', 1, 2),
+    ('js-q03', '10000000-0000-4000-8000-000000000005', 'Which creates a Promise that resolves after all settle?', 'Promise.race', 'Promise.all', 'Promise.any', 'Promise.resolve only', 1, 3),
+    ('js-q04', '10000000-0000-4000-8000-000000000005', 'What does Array.prototype.map return?', 'The same array mutated', 'A new array of mapped values', 'A boolean', 'An iterator only', 1, 4);

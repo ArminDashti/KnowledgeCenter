@@ -29,6 +29,10 @@
   --color-accent-foreground: var(--ink);
   --color-muted: var(--surface-2);
   --color-muted-foreground: var(--ink-soft);
+  --color-secondary: var(--surface-2);
+  --color-secondary-foreground: var(--ink);
+  --color-input: var(--line);
+  --color-ring: var(--brand);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--on-brand);
 }

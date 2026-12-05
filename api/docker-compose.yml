@@ -9,6 +9,10 @@ services:
     environment:
       HTTP_ADDR: ":8091"
       SQLITE_PATH: /data/knowledge.db
+      UPLOAD_DIR: /data/uploads
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me}
+      INVITE_CODE: ${INVITE_CODE:-knowledge}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5198}
     ports:
       - "${PUBLISH_PORT:-8091}:8091"
