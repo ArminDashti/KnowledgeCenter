@@ -196,7 +196,7 @@ function onLogout() {
         </RouterLink>
         <button
           type="button"
-          class="grid size-10 place-items-center rounded-[9px] text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink"
+          class="grid size-11 place-items-center rounded-[9px] text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink"
           :title="`Theme: ${themeLabel}. Change theme`"
           :aria-label="`Theme: ${themeLabel}. Change theme`"
           @click="cycleTheme"
@@ -271,4 +271,5 @@ function onLogout() {
   stroke-width: 2.1;
 }
 </style>
+
 
