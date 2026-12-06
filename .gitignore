@@ -41,3 +41,6 @@ graphify-out/
 .cursor/hooks.json
 .cursor/agents/
 .cursor/tools/
+
+# local test artifacts
+webui/tmp/

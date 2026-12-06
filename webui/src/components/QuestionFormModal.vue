@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import {
   adminCreateQuestion,
@@ -131,64 +130,83 @@ function continueDespiteMatches() {
   <Dialog v-model:open="dialogOpen">
     <template #title>{{ isEdit() ? 'Edit question' : 'Add question' }}</template>
     <template #description>Quiz: {{ quizName }}</template>
-    <form class="space-y-3" @submit.prevent="onSubmit">
-      <label class="block space-y-1 text-sm">
-        <span>Prompt</span>
-        <textarea v-model="prompt" required rows="3" class="w-full rounded-md border border-input bg-background px-3 py-2" />
-      </label>
-      <div v-if="similarQuestions.length" class="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">
-        <p class="font-medium text-amber-700">Similar questions found</p>
-        <p class="mt-1 text-muted-foreground">Review these matches before deciding whether to save this question.</p>
-        <ul class="mt-2 list-disc space-y-1 pl-5">
+    <form class="space-y-4" @submit.prevent="onSubmit">
+      <div>
+        <label for="question-prompt" class="label">Prompt</label>
+        <textarea id="question-prompt" v-model="prompt" required rows="3" class="field h-auto py-2.5" />
+      </div>
+
+      <div v-if="similarQuestions.length" class="rounded-[10px] border border-brand/40 bg-brand/5 p-3 text-sm">
+        <p class="font-medium text-ink">Similar questions found</p>
+        <p class="mt-1 text-[12px] text-ink-soft">
+          Review these matches before deciding whether to save this question.
+        </p>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-[12px] text-ink-soft">
           <li v-for="match in similarQuestions" :key="match.id">
-            {{ Math.round(match.similarity * 100) }}% â€” {{ match.prompt }}
+            {{ Math.round(match.similarity * 100) }}% · {{ match.prompt }}
           </li>
         </ul>
-        <Button type="button" variant="outline" size="sm" class="mt-3" @click="continueDespiteMatches">Save anyway</Button>
+        <button type="button" class="btn btn-outline btn-sm mt-3" @click="continueDespiteMatches">
+          Save anyway
+        </button>
       </div>
-      <label class="block space-y-1 text-sm">
-        <span>Option A</span>
-        <input v-model="optionA" required class="w-full rounded-md border border-input bg-background px-3 py-2" />
-      </label>
-      <label class="block space-y-1 text-sm">
-        <span>Option B</span>
-        <input v-model="optionB" required class="w-full rounded-md border border-input bg-background px-3 py-2" />
-      </label>
-      <label class="block space-y-1 text-sm">
-        <span>Option C</span>
-        <input v-model="optionC" required class="w-full rounded-md border border-input bg-background px-3 py-2" />
-      </label>
-      <label class="block space-y-1 text-sm">
-        <span>Option D</span>
-        <input v-model="optionD" required class="w-full rounded-md border border-input bg-background px-3 py-2" />
-      </label>
-      <label class="block space-y-1 text-sm">
-        <span>Correct option</span>
-        <select v-model.number="correctIndex" class="w-full rounded-md border border-input bg-background px-3 py-2">
-          <option :value="0">A</option>
-          <option :value="1">B</option>
-          <option :value="2">C</option>
-          <option :value="3">D</option>
-        </select>
-      </label>
-      <label class="block space-y-1 text-sm">
-        <span>Type</span>
-        <input v-model="questionType" class="w-full rounded-md border border-input bg-background px-3 py-2" />
-      </label>
-      <label class="block space-y-1 text-sm">
-        <span>Difficulty level</span>
-        <select v-model="difficulty" class="w-full rounded-md border border-input bg-background px-3 py-2">
-          <option value="easy">Easy</option>
-          <option value="medium">Medium</option>
-          <option value="hard">Hard</option>
-        </select>
-      </label>
-      <p v-if="errorMessage" class="text-sm text-red-600">{{ errorMessage }}</p>
-      <div class="flex justify-end gap-2 pt-1">
-        <Button type="button" variant="outline" @click="close">Cancel</Button>
-        <Button type="submit" :disabled="submitting">
-          {{ submitting ? 'Savingâ€¦' : isEdit() ? 'Save' : 'Add question' }}
-        </Button>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label for="question-a" class="label">Option A</label>
+          <input id="question-a" v-model="optionA" required class="field" />
+        </div>
+        <div>
+          <label for="question-b" class="label">Option B</label>
+          <input id="question-b" v-model="optionB" required class="field" />
+        </div>
+        <div>
+          <label for="question-c" class="label">Option C</label>
+          <input id="question-c" v-model="optionC" required class="field" />
+        </div>
+        <div>
+          <label for="question-d" class="label">Option D</label>
+          <input id="question-d" v-model="optionD" required class="field" />
+        </div>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-3">
+        <div>
+          <label for="question-correct" class="label">Correct option</label>
+          <select id="question-correct" v-model.number="correctIndex" class="field">
+            <option :value="0">A</option>
+            <option :value="1">B</option>
+            <option :value="2">C</option>
+            <option :value="3">D</option>
+          </select>
+        </div>
+        <div>
+          <label for="question-type" class="label">Type</label>
+          <input id="question-type" v-model="questionType" class="field" />
+        </div>
+        <div>
+          <label for="question-difficulty" class="label">Difficulty</label>
+          <select id="question-difficulty" v-model="difficulty" class="field">
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+      </div>
+
+      <p
+        v-if="errorMessage"
+        class="rounded-[10px] border border-danger/30 bg-danger/5 px-3.5 py-2.5 text-sm text-danger"
+        role="alert"
+      >
+        {{ errorMessage }}
+      </p>
+
+      <div class="flex justify-end gap-2 border-t border-line pt-4">
+        <button type="button" class="btn btn-outline btn-sm" @click="close">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm" :disabled="submitting">
+          {{ submitting ? 'Saving…' : isEdit() ? 'Save' : 'Add question' }}
+        </button>
       </div>
     </form>
   </Dialog>

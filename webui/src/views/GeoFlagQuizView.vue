@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import {
+  ArrowLeft,
+  Check,
+  RotateCcw,
+  Trophy,
+  X,
+} from 'lucide-vue-next'
 import { fetchCountries, flagUrl, submitScore, type Country } from '@/api/client'
+import { scorePercent } from '@/lib/scoring'
+import { countryIso } from '@/lib/countryIso'
 
 const TOTAL_ROUNDS = 10
 
@@ -18,6 +25,10 @@ const selectedId = ref<number | null>(null)
 const finished = ref(false)
 const saving = ref(false)
 
+const percent = computed(() => scorePercent(correctCount.value, TOTAL_ROUNDS))
+const progress = computed(() => (Math.min(round.value, TOTAL_ROUNDS) / TOTAL_ROUNDS) * 100)
+const isCorrect = computed(() => answered.value && selectedId.value === target.value?.id)
+
 function shuffle<T>(items: T[]): T[] {
   const copy = [...items]
   for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -27,8 +38,13 @@ function shuffle<T>(items: T[]): T[] {
   return copy
 }
 
+function isoOf(country: Country): string | null {
+  if (country.iso && country.iso.length === 2) return country.iso
+  return countryIso(country.name)
+}
+
 function pickRound() {
-  const pool = countries.value.filter((c) => c.iso && c.iso.length === 2)
+  const pool = countries.value.filter((country) => Boolean(isoOf(country)))
   if (pool.length < 4) {
     errorMessage.value = 'Not enough countries with ISO codes for a quiz'
     return
@@ -85,60 +101,167 @@ function nextRound() {
   pickRound()
 }
 
-onMounted(load)
+function onKey(event: KeyboardEvent) {
+  if (loading.value || finished.value || !target.value) return
+  const index = ['1', '2', '3', '4'].indexOf(event.key)
+  if (index >= 0 && !answered.value) {
+    const choice = choices.value[index]
+    if (choice) {
+      event.preventDefault()
+      onChoose(choice)
+    }
+    return
+  }
+  if (event.key === 'Enter' && answered.value) {
+    event.preventDefault()
+    nextRound()
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  void load()
+})
+onUnmounted(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <div class="mx-auto max-w-2xl space-y-4 px-4 py-8">
-    <div>
-      <h1 class="font-display text-3xl tracking-tight">Flag quiz</h1>
-      <p class="mt-1 text-sm text-ink-soft">
-        Round {{ Math.min(round, TOTAL_ROUNDS) }} / {{ TOTAL_ROUNDS }} · Score {{ correctCount }}
-      </p>
+  <div class="mx-auto max-w-2xl">
+    <div class="flex items-center justify-between gap-3">
+      <RouterLink to="/quiz" class="btn btn-ghost btn-sm">
+        <ArrowLeft class="size-3.5" /> Quizzes
+      </RouterLink>
+      <span class="eyebrow">Geography · Flags</span>
     </div>
 
-    <p v-if="loading" class="text-sm text-ink-soft">Loading…</p>
-    <p v-else-if="errorMessage" class="text-sm text-red-600">{{ errorMessage }}</p>
+    <p
+      v-if="errorMessage"
+      class="mt-5 rounded-[10px] border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
+    >
+      {{ errorMessage }}
+    </p>
 
-    <Card v-else-if="finished">
-      <CardHeader>
-        <CardTitle>Quiz complete</CardTitle>
-        <CardDescription>
-          You scored {{ correctCount }} / {{ TOTAL_ROUNDS }} <span v-if="saving">· saving…</span>
-        </CardDescription>
-      </CardHeader>
-      <CardContent><Button @click="load">Play again</Button></CardContent>
-    </Card>
+    <div v-if="loading" class="panel mt-5 p-6 sm:p-8">
+      <div class="h-3 w-32 animate-pulse rounded bg-surface-2" />
+      <div class="mx-auto mt-6 h-32 w-52 animate-pulse rounded bg-surface-2" />
+      <div class="mt-6 grid gap-2 sm:grid-cols-2">
+        <div v-for="index in 4" :key="index" class="h-12 animate-pulse rounded-[10px] bg-surface-2" />
+      </div>
+    </div>
 
-    <Card v-else-if="target">
-      <CardHeader>
-        <CardTitle>Which country is this?</CardTitle>
-        <CardDescription>Choose one of the four options.</CardDescription>
-      </CardHeader>
-      <CardContent class="space-y-4">
-        <div class="flex justify-center rounded-lg border border-border bg-secondary/50 p-8">
-          <img
-            :src="flagUrl(target.iso)"
-            :alt="`Flag of ${target.name}`"
-            class="max-h-40 w-auto rounded border border-border/60 shadow-sm"
+    <template v-else-if="finished">
+      <section class="panel mt-5 overflow-hidden">
+        <div class="border-b border-line bg-surface-2/40 px-6 py-8 text-center sm:px-10 sm:py-10">
+          <span class="eyebrow">Flag quiz complete</span>
+          <p class="mt-3 font-display text-[4.5rem] leading-none tnum tracking-[-0.03em]">
+            {{ percent }}<span class="text-3xl">%</span>
+          </p>
+          <p class="mt-2 text-sm text-ink-soft">
+            {{ correctCount }} of {{ TOTAL_ROUNDS }} correct
+            <span v-if="saving" class="text-ink-faint"> · saving…</span>
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2 px-6 py-5">
+          <button type="button" class="btn btn-primary" @click="load">
+            <RotateCcw class="size-4" /> Play again
+          </button>
+          <RouterLink to="/scores" class="btn btn-outline">
+            <Trophy class="size-4" /> Score board
+          </RouterLink>
+          <RouterLink to="/geo/map" class="btn btn-ghost">Try the map quiz</RouterLink>
+        </div>
+      </section>
+    </template>
+
+    <template v-else-if="target">
+      <div class="mt-5">
+        <div class="flex items-center justify-between gap-3 text-[11px] text-ink-faint">
+          <span class="font-mono uppercase tracking-[0.12em]">
+            Round {{ Math.min(round, TOTAL_ROUNDS) }} of {{ TOTAL_ROUNDS }}
+          </span>
+          <span class="tnum">Score {{ correctCount }}</span>
+        </div>
+        <div
+          class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2"
+          role="progressbar"
+          :aria-valuenow="round"
+          aria-valuemin="1"
+          :aria-valuemax="TOTAL_ROUNDS"
+        >
+          <div
+            class="h-full rounded-full bg-quiz-geo transition-[width] duration-150 ease-out"
+            :style="{ width: `${progress}%` }"
           />
         </div>
-        <div class="grid gap-2 sm:grid-cols-2">
-          <Button
-            v-for="choice in choices"
+      </div>
+
+      <section class="panel mt-5 p-5 sm:p-8">
+        <h1 class="font-display text-2xl tracking-[-0.01em]">Which country is this?</h1>
+        <p class="mt-1 text-[13px] text-ink-soft">Choose one of the four options.</p>
+
+        <div class="mt-5 flex justify-center rounded-[10px] border border-line bg-surface-2/50 p-6 sm:p-8">
+          <img
+            :src="flagUrl(isoOf(target) ?? '')"
+            :alt="answered ? `Flag of ${target.name}` : 'Flag to identify'"
+            class="max-h-36 w-auto rounded-[4px] border border-line-strong"
+          />
+        </div>
+
+        <div class="mt-5 grid gap-2 sm:grid-cols-2" role="group" aria-label="Choose a country">
+          <button
+            v-for="(choice, index) in choices"
             :key="choice.id"
-            class="justify-start"
-            :variant="answered ? (choice.id === target.id ? 'default' : choice.id === selectedId ? 'outline' : 'ghost') : 'outline'"
+            type="button"
+            class="flex min-h-11 items-center gap-3 rounded-[10px] border px-4 py-2.5 text-left text-sm transition-colors duration-150 disabled:cursor-default"
+            :class="[
+              answered && choice.id === target.id
+                ? 'border-success/60 bg-success/10 text-success'
+                : answered && choice.id === selectedId
+                  ? 'border-danger/60 bg-danger/10 text-danger'
+                  : 'border-line-strong text-ink hover:border-ink-faint hover:bg-surface-2',
+              answered && choice.id !== target.id && choice.id !== selectedId ? 'opacity-55' : '',
+            ]"
             :disabled="answered"
             @click="onChoose(choice)"
           >
-            {{ choice.name }}
-          </Button>
+            <span
+              class="grid size-6 shrink-0 place-items-center rounded-[6px] border font-mono text-[11px]"
+              :class="
+                answered && choice.id === target.id
+                  ? 'border-success/50 text-success'
+                  : answered && choice.id === selectedId
+                    ? 'border-danger/50 text-danger'
+                    : 'border-line-strong text-ink-faint'
+              "
+            >
+              <Check v-if="answered && choice.id === target.id" class="size-3.5" />
+              <X v-else-if="answered && choice.id === selectedId" class="size-3.5" />
+              <template v-else>{{ index + 1 }}</template>
+            </span>
+            <span class="flex-1">{{ choice.name }}</span>
+          </button>
         </div>
-        <Button v-if="answered" @click="nextRound">
-          {{ round >= TOTAL_ROUNDS ? 'Finish' : 'Next' }}
-        </Button>
-      </CardContent>
-    </Card>
+
+        <div
+          v-if="answered"
+          class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border px-4 py-3"
+          :class="isCorrect ? 'border-success/40 bg-success/5' : 'border-danger/40 bg-danger/5'"
+        >
+          <p class="flex items-center gap-2 text-sm" :class="isCorrect ? 'text-success' : 'text-danger'">
+            <component :is="isCorrect ? Check : X" class="size-4 shrink-0" />
+            <span>
+              {{ isCorrect ? 'Correct.' : `Not quite — it was ${target.name}.` }}
+            </span>
+          </p>
+          <button type="button" class="btn btn-primary btn-sm" @click="nextRound">
+            {{ round >= TOTAL_ROUNDS ? 'See result' : 'Next round' }}
+          </button>
+        </div>
+
+        <p v-else class="mt-4 text-center text-[11px] text-ink-faint">
+          Keys 1–4 to answer · Enter for the next round
+        </p>
+      </section>
+    </template>
   </div>
 </template>

@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import {
+  ArrowLeft,
+  Check,
+  ChevronLeft,
+  RotateCcw,
+  Trophy,
+} from 'lucide-vue-next'
 import { playQuiz, submitQuiz, type PlayQuestion, type Quiz } from '@/api/client'
+import { scorePercent } from '@/lib/scoring'
 
 const route = useRoute()
+const router = useRouter()
 const slug = computed(() => String(route.params.slug ?? ''))
 
 const quiz = ref<Quiz | null>(null)
@@ -18,10 +24,29 @@ const errorMessage = ref<string | null>(null)
 const loading = ref(true)
 const submitting = ref(false)
 
+const letters = ['A', 'B', 'C', 'D'] as const
 const current = computed(() => questions.value[currentIndex.value] ?? null)
-const isFirst = computed(() => currentIndex.value <= 0)
+const optionList = computed(() =>
+  current.value
+    ? [current.value.option_a, current.value.option_b, current.value.option_c, current.value.option_d]
+    : [],
+)
+const selected = computed(() =>
+  current.value ? answers.value[current.value.id] : undefined,
+)
+const answeredCount = computed(
+  () => questions.value.filter((question) => answers.value[question.id] !== undefined).length,
+)
+const allAnswered = computed(
+  () => questions.value.length > 0 && answeredCount.value === questions.value.length,
+)
 const isLast = computed(() => currentIndex.value >= questions.value.length - 1)
-const options = (q: PlayQuestion) => [q.option_a, q.option_b, q.option_c, q.option_d]
+const progress = computed(() =>
+  questions.value.length ? ((currentIndex.value + 1) / questions.value.length) * 100 : 0,
+)
+const resultPercent = computed(() =>
+  result.value ? scorePercent(result.value.correct, result.value.total) : 0,
+)
 
 async function load() {
   loading.value = true
@@ -43,21 +68,32 @@ async function load() {
 onMounted(load)
 watch(slug, load)
 
-function goPrev() {
-  if (!isFirst.value) currentIndex.value -= 1
+function select(index: number) {
+  if (!current.value) return
+  answers.value = { ...answers.value, [current.value.id]: index }
 }
 
-function goNext() {
-  if (!isLast.value) currentIndex.value += 1
+function goBack() {
+  if (currentIndex.value > 0) currentIndex.value -= 1
+}
+
+function goForward() {
+  if (!current.value || selected.value === undefined) return
+  if (!isLast.value) {
+    currentIndex.value += 1
+    return
+  }
+  if (allAnswered.value) void onSubmit()
 }
 
 async function onSubmit() {
+  if (!allAnswered.value) return
   errorMessage.value = null
   submitting.value = true
   try {
-    const payload = questions.value.map((q) => ({
-      question_id: q.id,
-      selected_index: answers.value[q.id] ?? -1,
+    const payload = questions.value.map((question) => ({
+      question_id: question.id,
+      selected_index: answers.value[question.id] ?? -1,
     }))
     const res = await submitQuiz(slug.value, payload)
     result.value = { correct: res.correct, total: res.total }
@@ -67,64 +103,177 @@ async function onSubmit() {
     submitting.value = false
   }
 }
+
+function onKey(event: KeyboardEvent) {
+  if (loading.value || result.value || !current.value) return
+  const key = event.key.toLowerCase()
+  const numeric = ['1', '2', '3', '4'].indexOf(key)
+  const alpha = ['a', 'b', 'c', 'd'].indexOf(key)
+  const index = numeric >= 0 ? numeric : alpha
+  if (index >= 0) {
+    event.preventDefault()
+    select(index)
+    return
+  }
+  if (key === 'enter') {
+    event.preventDefault()
+    goForward()
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', onKey))
+onUnmounted(() => window.removeEventListener('keydown', onKey))
+
+function backToList() {
+  void router.push('/quiz')
+}
 </script>
 
 <template>
-  <div class="mx-auto max-w-2xl space-y-4 px-4 py-10">
-    <div v-if="loading" class="text-ink-soft">Loading…</div>
-    <template v-else-if="quiz">
-      <Card>
-        <CardHeader>
-          <CardTitle class="text-2xl tracking-tight">{{ quiz.name }}</CardTitle>
-          <CardDescription>{{ quiz.description }}</CardDescription>
-        </CardHeader>
-      </Card>
+  <div class="mx-auto max-w-3xl">
+    <div class="flex items-center justify-between gap-3">
+      <button type="button" class="btn btn-ghost btn-sm" @click="backToList">
+        <ArrowLeft class="size-3.5" /> All quizzes
+      </button>
+      <span v-if="quiz" class="eyebrow">{{ quiz.name }}</span>
+    </div>
 
-      <template v-if="!result && current">
-        <Card>
-          <CardHeader>
-            <CardDescription>Question {{ currentIndex + 1 }} of {{ questions.length }}</CardDescription>
-            <CardTitle class="text-base leading-snug">{{ currentIndex + 1 }}. {{ current.prompt }}</CardTitle>
-          </CardHeader>
-          <CardContent class="space-y-2">
-            <label
-              v-for="(opt, i) in options(current)"
-              :key="i"
-              class="flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-2.5 text-sm transition-colors hover:bg-accent"
-              :class="answers[current.id] === i ? 'border-primary bg-accent' : ''"
-            >
-              <input v-model.number="answers[current.id]" type="radio" :name="current.id" :value="i" />
-              <span>{{ opt }}</span>
-            </label>
-          </CardContent>
-        </Card>
+    <div v-if="loading" class="panel mt-5 space-y-5 p-6 sm:p-8">
+      <div class="h-3 w-32 animate-pulse rounded bg-surface-2" />
+      <div class="h-7 w-3/4 animate-pulse rounded bg-surface-2" />
+      <div class="space-y-2 pt-2">
+        <div v-for="index in 4" :key="index" class="h-12 animate-pulse rounded-[10px] bg-surface-2" />
+      </div>
+    </div>
 
-        <div class="flex items-center justify-between gap-3">
-          <Button variant="outline" size="sm" class="gap-1.5" :disabled="isFirst" @click="goPrev">
-            <ChevronLeft /> Back
-          </Button>
-          <Button v-if="!isLast" variant="outline" size="sm" class="gap-1.5" @click="goNext">
-            Forward <ChevronRight />
-          </Button>
-          <Button v-else size="sm" :disabled="submitting || questions.length === 0" @click="onSubmit">
-            {{ submitting ? 'Submitting…' : 'Submit answers' }}
-          </Button>
+    <p
+      v-else-if="errorMessage && !result"
+      class="mt-5 rounded-[10px] border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
+    >
+      {{ errorMessage }}
+    </p>
+
+    <template v-else-if="quiz && result">
+      <section class="panel mt-5 overflow-hidden">
+        <div class="border-b border-line bg-surface-2/40 px-6 py-8 text-center sm:px-10 sm:py-10">
+          <span class="eyebrow">Result</span>
+          <p class="mt-3 font-display text-[4.5rem] leading-none tnum tracking-[-0.03em]">
+            {{ resultPercent }}<span class="text-3xl">%</span>
+          </p>
+          <p class="mt-2 text-sm text-ink-soft">
+            {{ result.correct }} of {{ result.total }} correct
+          </p>
+          <p class="mx-auto mt-4 max-w-sm text-[13px] leading-6 text-ink-soft">
+            {{
+              resultPercent >= 80
+                ? 'Strong run. This one is yours — try the next topic.'
+                : resultPercent >= 50
+                  ? 'Solid. A second pass should sharpen the weak spots.'
+                  : 'Rough round. Review the archive, then take another run.'
+            }}
+          </p>
         </div>
-      </template>
-
-      <p v-if="errorMessage" class="text-sm text-red-600">{{ errorMessage }}</p>
-
-      <Card v-if="result">
-        <CardHeader>
-          <CardTitle class="tracking-tight">Result</CardTitle>
-          <CardDescription>You scored {{ result.correct }} / {{ result.total }}</CardDescription>
-        </CardHeader>
-        <CardContent class="flex gap-2">
-          <Button variant="outline" @click="load">Try again</Button>
-          <RouterLink to="/quiz"><Button variant="ghost">All quizzes</Button></RouterLink>
-        </CardContent>
-      </Card>
+        <div class="flex flex-wrap items-center justify-center gap-2 px-6 py-5">
+          <button type="button" class="btn btn-primary" @click="load">
+            <RotateCcw class="size-4" /> Try again
+          </button>
+          <RouterLink to="/scores" class="btn btn-outline">
+            <Trophy class="size-4" /> Score board
+          </RouterLink>
+          <button type="button" class="btn btn-ghost" @click="backToList">All quizzes</button>
+        </div>
+      </section>
     </template>
-    <p v-else-if="errorMessage" class="text-sm text-red-600">{{ errorMessage }}</p>
+
+    <template v-else-if="current">
+      <div class="mt-5">
+        <div class="flex items-center justify-between gap-3 text-[11px] text-ink-faint">
+          <span class="font-mono uppercase tracking-[0.12em]">
+            Question {{ currentIndex + 1 }} of {{ questions.length }}
+          </span>
+          <span class="tnum">{{ answeredCount }}/{{ questions.length }} answered</span>
+        </div>
+        <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2" role="progressbar" :aria-valuenow="currentIndex + 1" aria-valuemin="1" :aria-valuemax="questions.length">
+          <div
+            class="h-full rounded-full bg-brand transition-[width] duration-150 ease-out"
+            :style="{ width: `${progress}%` }"
+          />
+        </div>
+      </div>
+
+      <section class="panel mt-5 p-5 sm:p-8">
+        <h1 class="font-display text-2xl leading-snug tracking-[-0.01em] sm:text-[1.75rem]">
+          {{ current.prompt }}
+        </h1>
+
+        <div class="mt-6 space-y-2" role="group" :aria-label="`Question ${currentIndex + 1}`">
+          <button
+            v-for="(option, index) in optionList"
+            :key="index"
+            type="button"
+            class="flex w-full items-start gap-3 rounded-[10px] border px-4 py-3.5 text-left transition-colors duration-150"
+            :class="
+              selected === index
+                ? 'border-brand bg-brand/10 text-ink'
+                : 'border-line-strong bg-surface text-ink-soft hover:border-ink-faint hover:text-ink'
+            "
+            :aria-pressed="selected === index"
+            @click="select(index)"
+          >
+            <span
+              class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[6px] border font-mono text-[11px]"
+              :class="
+                selected === index
+                  ? 'border-brand bg-brand text-on-brand'
+                  : 'border-line-strong text-ink-faint'
+              "
+            >
+              <Check v-if="selected === index" class="size-3.5" />
+              <template v-else>{{ letters[index] }}</template>
+            </span>
+            <span class="text-sm leading-6">{{ option }}</span>
+          </button>
+        </div>
+
+        <div class="mt-7 flex items-center justify-between gap-3 border-t border-line pt-4">
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            :disabled="currentIndex === 0"
+            @click="goBack"
+          >
+            <ChevronLeft class="size-3.5" /> Back
+          </button>
+
+          <span class="hidden text-[11px] text-ink-faint sm:block">
+            Keys 1–4 or A–D · Enter to continue
+          </span>
+
+          <button
+            v-if="!isLast"
+            type="button"
+            class="btn btn-primary btn-sm"
+            :disabled="selected === undefined"
+            @click="goForward"
+          >
+            Next
+          </button>
+          <button
+            v-else
+            type="button"
+            class="btn btn-primary btn-sm"
+            :disabled="!allAnswered || submitting"
+            :title="!allAnswered ? `${questions.length - answeredCount} unanswered` : undefined"
+            @click="onSubmit"
+          >
+            {{ submitting ? 'Submitting…' : 'Submit answers' }}
+          </button>
+        </div>
+      </section>
+
+      <p class="mt-3 text-center text-[11px] text-ink-faint">
+        Answers are graded together when you submit.
+      </p>
+    </template>
   </div>
 </template>

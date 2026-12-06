@@ -94,7 +94,7 @@ async function reload() {
     <h1 class="sr-only">{{ meta.label }}</h1>
 
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <label class="relative block w-full sm:max-w-xs">
+      <label class="relative block w-full sm:max-w-sm">
         <Search
           class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-faint"
         />
@@ -103,36 +103,36 @@ async function reload() {
           type="search"
           class="field appearance-none pl-10 pr-10"
           :placeholder="`Search ${meta.label.toLowerCase()}…`"
-          aria-label="Search this section"
+          :aria-label="`Search ${meta.label}`"
         />
         <button
           v-if="q"
           type="button"
-          class="absolute right-2.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-ink-faint hover:bg-surface-2 hover:text-ink"
+          class="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-[8px] text-ink-faint hover:bg-surface-2 hover:text-ink"
           aria-label="Clear search"
           @click="q = ''"
         >
-          <X class="size-3.5" />
+          <X class="size-4" />
         </button>
       </label>
 
       <div class="flex items-center gap-2">
         <span class="mr-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint">
-          {{ q ? `${plural(total, 'result')}` : plural(total, 'entry', 'entries') }}
+          {{ q ? plural(total, 'result') : plural(total, 'entry', 'entries') }}
         </span>
-        <button
-          type="button"
-          class="btn btn-outline btn-sm"
-          :disabled="loading"
-          @click="reload"
-        >
+        <button type="button" class="btn btn-outline btn-sm" :disabled="loading" @click="reload">
           <RefreshCw class="size-3.5" :class="{ 'animate-spin': loading }" />
           Refresh
         </button>
       </div>
     </div>
 
-    <p v-if="error" class="mt-4 text-sm text-red-600">{{ error }}</p>
+    <p
+      v-if="error"
+      class="mt-4 rounded-[10px] border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
+    >
+      {{ error }}
+    </p>
 
     <div class="mt-5">
       <EntryGrid :entries="items" :loading="loading" @open="selectedId = $event.id">
@@ -152,12 +152,7 @@ async function reload() {
     </div>
 
     <div v-if="hasMore && !loading" class="mt-6 flex justify-center">
-      <button
-        type="button"
-        class="btn btn-outline"
-        :disabled="loadingMore"
-        @click="load(false)"
-      >
+      <button type="button" class="btn btn-outline" :disabled="loadingMore" @click="load(false)">
         {{ loadingMore ? 'Loading…' : `Load more (${total - items.length})` }}
       </button>
     </div>

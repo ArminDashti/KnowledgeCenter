@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ArrowLeft, Plus } from 'lucide-vue-next'
 import { adminCreateQuiz } from '@/api/client'
 
 const router = useRouter()
@@ -15,7 +14,7 @@ const errorMessage = ref<string | null>(null)
 const submitting = ref(false)
 
 function parseAttachments(raw: string): string[] {
-  return raw.split(/\r?\n|,/).map((s) => s.trim()).filter(Boolean)
+  return raw.split(/\r?\n|,/).map((value) => value.trim()).filter(Boolean)
 }
 
 async function onSubmit() {
@@ -39,38 +38,72 @@ async function onSubmit() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-lg px-4 py-10">
-    <Card>
-      <CardHeader>
-        <CardTitle class="tracking-tight">Add quiz</CardTitle>
-        <CardDescription>Create a new quiz topic.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form class="space-y-3" @submit.prevent="onSubmit">
-          <label class="block space-y-1 text-sm">
-            <span>Title</span>
-            <input v-model="name" required class="w-full rounded-md border border-input bg-background px-3 py-2" />
-          </label>
-          <label class="block space-y-1 text-sm">
-            <span>Category</span>
-            <input v-model="category" class="w-full rounded-md border border-input bg-background px-3 py-2" />
-          </label>
-          <label class="block space-y-1 text-sm">
-            <span>Slug (optional)</span>
-            <input v-model="slug" placeholder="auto from title" class="w-full rounded-md border border-input bg-background px-3 py-2" />
-          </label>
-          <label class="block space-y-1 text-sm">
-            <span>Description</span>
-            <textarea v-model="description" rows="3" class="w-full rounded-md border border-input bg-background px-3 py-2" />
-          </label>
-          <label class="block space-y-1 text-sm">
-            <span>Attachments (one URL per line)</span>
-            <textarea v-model="attachments" rows="3" class="w-full rounded-md border border-input bg-background px-3 py-2" placeholder="https://example.com/file.pdf" />
-          </label>
-          <p v-if="errorMessage" class="text-sm text-red-600">{{ errorMessage }}</p>
-          <Button type="submit" :disabled="submitting">{{ submitting ? 'Creating…' : 'Create quiz' }}</Button>
-        </form>
-      </CardContent>
-    </Card>
+  <div class="mx-auto max-w-2xl">
+    <RouterLink to="/admin" class="text-xs text-ink-soft hover:text-ink">
+      <span class="flex items-center gap-1"><ArrowLeft class="size-3.5" /> Management</span>
+    </RouterLink>
+
+    <header class="mt-4">
+      <p class="eyebrow">Admin</p>
+      <h1 class="mt-3 font-display text-[2.1rem] leading-tight tracking-[-0.02em]">Add quiz</h1>
+      <p class="mt-2 text-sm leading-6 text-ink-soft">
+        Create a quiz topic. You can add questions on the next screen.
+      </p>
+    </header>
+
+    <form class="panel mt-6 p-5 sm:p-6" @submit.prevent="onSubmit">
+      <div class="space-y-4">
+        <div class="grid gap-4 sm:grid-cols-[1.4fr_1fr]">
+          <div>
+            <label for="quiz-name" class="label">Title</label>
+            <input id="quiz-name" v-model="name" required class="field" placeholder="e.g. C#" />
+          </div>
+          <div>
+            <label for="quiz-category" class="label">Category</label>
+            <input id="quiz-category" v-model="category" class="field" placeholder="Language" />
+          </div>
+        </div>
+        <div>
+          <label for="quiz-slug" class="label">Slug <span class="text-ink-faint">(optional)</span></label>
+          <input id="quiz-slug" v-model="slug" class="field font-mono text-[13px]" placeholder="auto from title" />
+        </div>
+        <div>
+          <label for="quiz-description" class="label">Description</label>
+          <textarea
+            id="quiz-description"
+            v-model="description"
+            rows="3"
+            class="field h-auto py-2.5"
+            placeholder="What this quiz covers"
+          />
+        </div>
+        <div>
+          <label for="quiz-attachments" class="label">Attachments <span class="text-ink-faint">(one URL per line)</span></label>
+          <textarea
+            id="quiz-attachments"
+            v-model="attachments"
+            rows="3"
+            class="field h-auto py-2.5 font-mono text-[12px]"
+            placeholder="https://example.com/file.pdf"
+          />
+        </div>
+
+        <p
+          v-if="errorMessage"
+          class="rounded-[10px] border border-danger/30 bg-danger/5 px-3.5 py-2.5 text-sm text-danger"
+          role="alert"
+        >
+          {{ errorMessage }}
+        </p>
+
+        <div class="flex items-center justify-end gap-2 border-t border-line pt-4">
+          <RouterLink to="/admin" class="btn btn-outline btn-sm">Cancel</RouterLink>
+          <button type="submit" class="btn btn-primary btn-sm" :disabled="submitting">
+            <Plus class="size-3.5" />
+            {{ submitting ? 'Creating…' : 'Create quiz' }}
+          </button>
+        </div>
+      </div>
+    </form>
   </div>
 </template>

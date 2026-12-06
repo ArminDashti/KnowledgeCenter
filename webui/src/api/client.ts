@@ -87,6 +87,7 @@ export interface ScoreBoardEntry {
   id: string
   username: string
   kind: string
+  quiz_slug?: string
   quiz_type: 'flag' | 'map' | string
   correct: number
   total: number

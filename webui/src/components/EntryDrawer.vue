@@ -58,13 +58,13 @@ onUnmounted(() => {
       <div v-if="entryId" class="fixed inset-0 z-50">
         <button
           type="button"
-          class="absolute inset-0 bg-ink/25 backdrop-blur-[2px]"
+          class="absolute inset-0 bg-ink/30"
           aria-label="Close entry"
           @click="emit('close')"
         />
 
         <aside
-          class="drawer-panel absolute inset-y-0 right-0 flex w-full max-w-2xl flex-col border-l border-line bg-canvas shadow-2xl"
+          class="drawer-panel absolute inset-y-0 right-0 flex w-full max-w-2xl flex-col border-l border-line bg-surface shadow-[0_24px_60px_-30px_rgba(0,0,0,0.55)]"
         >
           <header class="flex items-center justify-between border-b border-line px-6 py-3.5">
             <span class="eyebrow">Entry</span>
@@ -125,3 +125,4 @@ onUnmounted(() => {
     </Transition>
   </Teleport>
 </template>
+

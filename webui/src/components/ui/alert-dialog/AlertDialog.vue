@@ -18,26 +18,21 @@ const emit = defineEmits<{ confirm: [] }>()
 <template>
   <AlertDialogRoot v-model:open="open">
     <AlertDialogPortal>
-      <AlertDialogOverlay class="fixed inset-0 z-50 bg-black/40" />
+      <AlertDialogOverlay class="fixed inset-0 z-50 bg-ink/40" />
       <AlertDialogContent
-        class="fixed left-1/2 top-1/2 z-50 grid w-full max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border border-border bg-card p-6 shadow-lg"
+        class="fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[12px] border border-line bg-surface p-5 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)] sm:p-6"
       >
-        <AlertDialogTitle class="text-lg font-semibold">
+        <AlertDialogTitle class="font-display text-xl leading-tight tracking-[-0.01em] text-ink">
           <slot name="title">Confirm</slot>
         </AlertDialogTitle>
-        <AlertDialogDescription class="text-sm text-muted-foreground">
+        <AlertDialogDescription class="text-sm leading-6 text-ink-soft">
           <slot name="description" />
         </AlertDialogDescription>
-        <div class="flex justify-end gap-2">
-          <AlertDialogCancel
-            class="inline-flex h-9 items-center rounded-md border border-border bg-card px-4 text-sm hover:bg-accent"
-          >
+        <div class="mt-1 flex justify-end gap-2">
+          <AlertDialogCancel class="btn btn-outline btn-sm">
             Cancel
           </AlertDialogCancel>
-          <AlertDialogAction
-            class="inline-flex h-9 items-center rounded-md bg-destructive px-4 text-sm text-destructive-foreground hover:opacity-90"
-            @click="emit('confirm')"
-          >
+          <AlertDialogAction class="btn btn-sm border-danger bg-danger text-on-brand hover:opacity-90" @click="emit('confirm')">
             Delete
           </AlertDialogAction>
         </div>

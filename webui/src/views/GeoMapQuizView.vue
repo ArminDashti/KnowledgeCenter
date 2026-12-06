@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { ArrowLeft, Check, RotateCcw, Trophy, X } from 'lucide-vue-next'
 import MapQuizMap from '@/components/MapQuizMap.vue'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   fetchCountries,
   fetchCountriesGeoJSON,
@@ -11,6 +10,7 @@ import {
   type Country,
   type CountryGeoJSON,
 } from '@/api/client'
+import { scorePercent } from '@/lib/scoring'
 
 const TOTAL_ROUNDS = 10
 
@@ -27,6 +27,10 @@ const answered = ref(false)
 const selectedId = ref<number | null>(null)
 const finished = ref(false)
 const saving = ref(false)
+
+const percent = computed(() => scorePercent(correctCount.value, TOTAL_ROUNDS))
+const progress = computed(() => (Math.min(round.value, TOTAL_ROUNDS) / TOTAL_ROUNDS) * 100)
+const isCorrect = computed(() => answered.value && selectedId.value === target.value?.id)
 
 function shuffle<T>(items: T[]): T[] {
   const copy = [...items]
@@ -51,18 +55,18 @@ async function pickRound() {
     try {
       const neighbors = await fetchCountryNeighbors(candidate.id)
       if (neighbors.length === 0) continue
-      const distractorPool = pool.filter((c) => c.id !== candidate.id)
+      const distractorPool = pool.filter((country) => country.id !== candidate.id)
       const distractors = shuffle(distractorPool).slice(0, 3)
       if (distractors.length < 3) continue
 
       target.value = candidate
-      neighborIds.value = neighbors.map((n) => n.id)
+      neighborIds.value = neighbors.map((neighbor) => neighbor.id)
       choices.value = shuffle([candidate, ...distractors])
       answered.value = false
       selectedId.value = null
       return
     } catch {
-      /* try another */
+      /* try another candidate */
     }
   }
   errorMessage.value = 'Could not start a map quiz round'
@@ -72,9 +76,9 @@ async function load() {
   loading.value = true
   errorMessage.value = null
   try {
-    const [list, gj] = await Promise.all([fetchCountries(), fetchCountriesGeoJSON()])
+    const [list, geo] = await Promise.all([fetchCountries(), fetchCountriesGeoJSON()])
     countries.value = list
-    geojson.value = gj
+    geojson.value = geo
     round.value = 1
     correctCount.value = 0
     finished.value = false
@@ -114,64 +118,167 @@ async function nextRound() {
   await pickRound()
 }
 
-onMounted(load)
+function onKey(event: KeyboardEvent) {
+  if (loading.value || finished.value || !target.value) return
+  const index = ['1', '2', '3', '4'].indexOf(event.key)
+  if (index >= 0 && !answered.value) {
+    const choice = choices.value[index]
+    if (choice) {
+      event.preventDefault()
+      onChoose(choice)
+    }
+    return
+  }
+  if (event.key === 'Enter' && answered.value) {
+    event.preventDefault()
+    void nextRound()
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  void load()
+})
+onUnmounted(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <div class="mx-auto flex min-h-[70vh] max-w-6xl flex-col gap-4 px-4 py-6">
-    <div>
-      <h1 class="font-display text-2xl tracking-tight">Map quiz</h1>
-      <p class="text-sm text-ink-soft">
-        Round {{ Math.min(round, TOTAL_ROUNDS) }} / {{ TOTAL_ROUNDS }} · Score {{ correctCount }}
-      </p>
+  <div class="mx-auto max-w-6xl">
+    <div class="flex items-center justify-between gap-3">
+      <RouterLink to="/quiz" class="btn btn-ghost btn-sm">
+        <ArrowLeft class="size-3.5" /> Quizzes
+      </RouterLink>
+      <span class="eyebrow">Geography · Map</span>
     </div>
 
-    <p v-if="loading" class="text-sm text-ink-soft">Loading…</p>
-    <p v-else-if="errorMessage" class="text-sm text-red-600">{{ errorMessage }}</p>
+    <p
+      v-if="errorMessage"
+      class="mt-5 rounded-[10px] border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
+    >
+      {{ errorMessage }}
+    </p>
 
-    <Card v-else-if="finished" class="max-w-md">
-      <CardHeader>
-        <CardTitle>Quiz complete</CardTitle>
-        <CardDescription>
-          You scored {{ correctCount }} / {{ TOTAL_ROUNDS }} <span v-if="saving">· saving…</span>
-        </CardDescription>
-      </CardHeader>
-      <CardContent><Button @click="load">Play again</Button></CardContent>
-    </Card>
+    <div v-if="loading" class="panel mt-5 p-6">
+      <div class="h-3 w-32 animate-pulse rounded bg-surface-2" />
+      <div class="mt-4 h-[42vh] min-h-[300px] animate-pulse rounded-[10px] bg-surface-2" />
+    </div>
 
-    <div v-else class="grid min-h-[60vh] flex-1 gap-4 lg:grid-cols-[1fr_320px]">
-      <div class="h-[60vh] min-h-[320px] overflow-hidden rounded-xl border border-line">
-        <MapQuizMap
-          :geojson="geojson"
-          :target-id="target?.id ?? null"
-          :neighbor-ids="neighborIds"
-          :answered="answered"
-          @error="(msg) => (errorMessage = msg)"
-        />
+    <template v-else-if="finished">
+      <section class="panel mx-auto mt-5 max-w-2xl overflow-hidden">
+        <div class="border-b border-line bg-surface-2/40 px-6 py-8 text-center sm:px-10 sm:py-10">
+          <span class="eyebrow">Map quiz complete</span>
+          <p class="mt-3 font-display text-[4.5rem] leading-none tnum tracking-[-0.03em]">
+            {{ percent }}<span class="text-3xl">%</span>
+          </p>
+          <p class="mt-2 text-sm text-ink-soft">
+            {{ correctCount }} of {{ TOTAL_ROUNDS }} correct
+            <span v-if="saving" class="text-ink-faint"> · saving…</span>
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2 px-6 py-5">
+          <button type="button" class="btn btn-primary" @click="load">
+            <RotateCcw class="size-4" /> Play again
+          </button>
+          <RouterLink to="/scores" class="btn btn-outline">
+            <Trophy class="size-4" /> Score board
+          </RouterLink>
+          <RouterLink to="/geo/flag" class="btn btn-ghost">Try the flag quiz</RouterLink>
+        </div>
+      </section>
+    </template>
+
+    <template v-else-if="target">
+      <div class="mt-5">
+        <div class="flex items-center justify-between gap-3 text-[11px] text-ink-faint">
+          <span class="font-mono uppercase tracking-[0.12em]">
+            Round {{ Math.min(round, TOTAL_ROUNDS) }} of {{ TOTAL_ROUNDS }}
+          </span>
+          <span class="tnum">Score {{ correctCount }}</span>
+        </div>
+        <div
+          class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2"
+          role="progressbar"
+          :aria-valuenow="round"
+          aria-valuemin="1"
+          :aria-valuemax="TOTAL_ROUNDS"
+        >
+          <div
+            class="h-full rounded-full bg-quiz-geo transition-[width] duration-150 ease-out"
+            :style="{ width: `${progress}%` }"
+          />
+        </div>
       </div>
-      <aside>
-        <Card>
-          <CardHeader>
-            <CardTitle>Which country is highlighted?</CardTitle>
-            <CardDescription>Neighbor names are labeled on the map.</CardDescription>
-          </CardHeader>
-          <CardContent class="space-y-3">
-            <Button
-              v-for="choice in choices"
+
+      <div class="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div class="h-[46vh] min-h-[320px] overflow-hidden rounded-[12px] border border-line lg:h-[62vh]">
+          <MapQuizMap
+            :geojson="geojson"
+            :target-id="target.id"
+            :neighbor-ids="neighborIds"
+            :answered="answered"
+            @error="(message) => (errorMessage = message)"
+          />
+        </div>
+
+        <aside class="panel h-fit p-5 lg:sticky lg:top-6">
+          <h1 class="font-display text-xl leading-snug tracking-[-0.01em]">
+            Which country is highlighted?
+          </h1>
+          <p class="mt-1 text-[13px] text-ink-soft">Neighbours are labelled on the map.</p>
+
+          <div class="mt-4 space-y-2" role="group" aria-label="Choose a country">
+            <button
+              v-for="(choice, index) in choices"
               :key="choice.id"
-              class="w-full justify-start"
-              :variant="answered ? (choice.id === target?.id ? 'default' : choice.id === selectedId ? 'outline' : 'ghost') : 'outline'"
+              type="button"
+              class="flex min-h-11 w-full items-center gap-3 rounded-[10px] border px-3.5 py-2.5 text-left text-sm transition-colors duration-150 disabled:cursor-default"
+              :class="[
+                answered && choice.id === target.id
+                  ? 'border-success/60 bg-success/10 text-success'
+                  : answered && choice.id === selectedId
+                    ? 'border-danger/60 bg-danger/10 text-danger'
+                    : 'border-line-strong text-ink hover:border-ink-faint hover:bg-surface-2',
+                answered && choice.id !== target.id && choice.id !== selectedId ? 'opacity-55' : '',
+              ]"
               :disabled="answered"
               @click="onChoose(choice)"
             >
-              {{ choice.name }}
-            </Button>
-            <Button v-if="answered" class="w-full" @click="nextRound">
-              {{ round >= TOTAL_ROUNDS ? 'Finish' : 'Next' }}
-            </Button>
-          </CardContent>
-        </Card>
-      </aside>
-    </div>
+              <span
+                class="grid size-6 shrink-0 place-items-center rounded-[6px] border font-mono text-[11px]"
+                :class="
+                  answered && choice.id === target.id
+                    ? 'border-success/50 text-success'
+                    : answered && choice.id === selectedId
+                      ? 'border-danger/50 text-danger'
+                      : 'border-line-strong text-ink-faint'
+                "
+              >
+                <Check v-if="answered && choice.id === target.id" class="size-3.5" />
+                <X v-else-if="answered && choice.id === selectedId" class="size-3.5" />
+                <template v-else>{{ index + 1 }}</template>
+              </span>
+              <span class="flex-1">{{ choice.name }}</span>
+            </button>
+          </div>
+
+          <div
+            v-if="answered"
+            class="mt-4 rounded-[10px] border px-3.5 py-3"
+            :class="isCorrect ? 'border-success/40 bg-success/5' : 'border-danger/40 bg-danger/5'"
+          >
+            <p class="flex items-center gap-2 text-sm" :class="isCorrect ? 'text-success' : 'text-danger'">
+              <component :is="isCorrect ? Check : X" class="size-4 shrink-0" />
+              <span>{{ isCorrect ? 'Correct.' : `It was ${target.name}.` }}</span>
+            </p>
+            <button type="button" class="btn btn-primary btn-sm btn-block mt-3" @click="nextRound">
+              {{ round >= TOTAL_ROUNDS ? 'See result' : 'Next round' }}
+            </button>
+          </div>
+          <p v-else class="mt-4 text-center text-[11px] text-ink-faint">
+            Keys 1–4 to answer · Enter for the next round
+          </p>
+        </aside>
+      </div>
+    </template>
   </div>
 </template>

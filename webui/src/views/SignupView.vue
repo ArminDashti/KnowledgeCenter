@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ArrowRight } from 'lucide-vue-next'
 import { register } from '@/api/client'
 import { useAuth } from '@/composables/useAuth'
 
@@ -41,50 +40,88 @@ async function onSubmit() {
 </script>
 
 <template>
-  <div class="mx-auto flex min-h-full max-w-md items-center px-4 py-14">
-    <Card class="w-full">
-      <CardHeader>
-        <CardTitle class="tracking-tight">Create account</CardTitle>
-        <CardDescription>Names, email, password, and invite code required.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form class="space-y-3" @submit.prevent="onSubmit">
-          <div class="grid grid-cols-2 gap-3">
-            <label class="space-y-1 text-sm">
-              <span>First name</span>
-              <input v-model="firstName" required class="w-full rounded-md border border-input bg-background px-3 py-2" />
-            </label>
-            <label class="space-y-1 text-sm">
-              <span>Last name</span>
-              <input v-model="lastName" required class="w-full rounded-md border border-input bg-background px-3 py-2" />
-            </label>
-          </div>
-          <label class="block space-y-1 text-sm">
-            <span>Username (optional)</span>
-            <input v-model="username" autocomplete="username" class="w-full rounded-md border border-input bg-background px-3 py-2" />
-          </label>
-          <label class="block space-y-1 text-sm">
-            <span>Email</span>
-            <input v-model="email" type="email" required autocomplete="email" class="w-full rounded-md border border-input bg-background px-3 py-2" />
-          </label>
-          <label class="block space-y-1 text-sm">
-            <span>Password (min 8)</span>
-            <input v-model="password" type="password" required minlength="8" autocomplete="new-password" class="w-full rounded-md border border-input bg-background px-3 py-2" />
-          </label>
-          <label class="block space-y-1 text-sm">
-            <span>Invite code</span>
-            <input v-model="inviteCode" required class="w-full rounded-md border border-input bg-background px-3 py-2" />
-          </label>
-          <p v-if="errorMessage" class="text-sm text-red-600">{{ errorMessage }}</p>
-          <Button class="w-full" type="submit" :disabled="submitting">
-            {{ submitting ? 'Creating…' : 'Sign up' }}
-          </Button>
-        </form>
-        <p class="mt-4 text-sm text-ink-soft">
-          Already registered?
-          <RouterLink to="/login" class="text-brand underline">Log in</RouterLink>
+  <div class="mx-auto grid max-w-4xl overflow-hidden rounded-[14px] border border-line bg-surface md:grid-cols-[0.9fr_1.1fr]">
+    <div class="hidden flex-col justify-between border-r border-line bg-surface-2/50 p-8 md:flex">
+      <div>
+        <span class="grid size-10 place-items-center rounded-[10px] bg-ink font-display text-lg italic text-canvas">
+          K
+        </span>
+        <h1 class="mt-8 font-display text-3xl leading-[1.1] tracking-[-0.02em]">
+          Start your<br /><em class="italic text-brand">reading log.</em>
+        </h1>
+        <p class="mt-4 max-w-xs text-sm leading-6 text-ink-soft">
+          An account keeps your quiz history in one place. An invite code is required to join this archive.
         </p>
-      </CardContent>
-    </Card>
+      </div>
+      <p class="text-[12px] leading-5 text-ink-faint">
+        Your email is only used to sign in and identify your account.
+      </p>
+    </div>
+
+    <div class="p-6 sm:p-8">
+      <div class="md:hidden">
+        <span class="grid size-9 place-items-center rounded-[9px] bg-ink font-display text-base italic text-canvas">
+          K
+        </span>
+      </div>
+      <p class="eyebrow mt-5 md:mt-0">Create account</p>
+      <h2 class="mt-2 font-display text-2xl tracking-[-0.01em]">Sign up</h2>
+      <p class="mt-1 text-[13px] text-ink-soft">Names, email, password, and invite code.</p>
+
+      <form class="mt-6 space-y-4" @submit.prevent="onSubmit">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="signup-first" class="label">First name</label>
+            <input id="signup-first" v-model="firstName" required autocomplete="given-name" class="field" />
+          </div>
+          <div>
+            <label for="signup-last" class="label">Last name</label>
+            <input id="signup-last" v-model="lastName" required autocomplete="family-name" class="field" />
+          </div>
+        </div>
+        <div>
+          <label for="signup-username" class="label">Username <span class="text-ink-faint">(optional)</span></label>
+          <input id="signup-username" v-model="username" autocomplete="username" class="field" />
+        </div>
+        <div>
+          <label for="signup-email" class="label">Email</label>
+          <input id="signup-email" v-model="email" type="email" required autocomplete="email" class="field" />
+        </div>
+        <div>
+          <label for="signup-password" class="label">Password <span class="text-ink-faint">(min 8)</span></label>
+          <input
+            id="signup-password"
+            v-model="password"
+            type="password"
+            required
+            minlength="8"
+            autocomplete="new-password"
+            class="field"
+          />
+        </div>
+        <div>
+          <label for="signup-invite" class="label">Invite code</label>
+          <input id="signup-invite" v-model="inviteCode" required autocomplete="off" class="field" />
+        </div>
+
+        <p
+          v-if="errorMessage"
+          class="rounded-[10px] border border-danger/30 bg-danger/5 px-3.5 py-2.5 text-sm text-danger"
+          role="alert"
+        >
+          {{ errorMessage }}
+        </p>
+
+        <button type="submit" class="btn btn-primary btn-block" :disabled="submitting">
+          {{ submitting ? 'Creating…' : 'Create account' }}
+          <ArrowRight v-if="!submitting" class="size-4" />
+        </button>
+      </form>
+
+      <p class="mt-5 text-[13px] text-ink-soft">
+        Already registered?
+        <RouterLink to="/login" class="font-medium text-brand hover:underline">Log in</RouterLink>
+      </p>
+    </div>
   </div>
 </template>
