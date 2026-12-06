@@ -126,7 +126,8 @@ unverified) or skip it. This keeps confident guesses out.
 ## Git workflow (required)
 
 After any change, always:
-1. Commit the change on a new branch and push it to GitHub (`origin`).
-2. Create a pull request for it.
-3. Merge the pull request into the `main` branch.
-4. Make sure everything is committed and pushed to GitHub, and that local `main` is pulled and in sync with `origin/main`.
+1. Create a new branch from `main`.
+2. Commit the change on that branch, then test it.
+3. Merge the branch into local `main`; on conflicts keep the better, more current and standard code.
+4. Delete the merged branch.
+5. No pull request and no push: the work stays local unless the user asks for a push or a PR in that task.
