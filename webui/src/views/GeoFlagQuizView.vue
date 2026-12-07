@@ -127,83 +127,101 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <div class="mx-auto max-w-2xl">
-    <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center justify-between gap-3 border-b border-line pb-4">
       <RouterLink to="/quiz" class="btn btn-ghost btn-sm">
         <ArrowLeft class="size-3.5" /> Quizzes
       </RouterLink>
       <span class="eyebrow">Geography · Flags</span>
     </div>
 
-    <p
-      v-if="errorMessage"
-      class="mt-5 rounded-[10px] border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
-    >
+    <p v-if="errorMessage" class="notice notice-danger mt-5" role="alert">
       {{ errorMessage }}
     </p>
 
     <div v-if="loading" class="panel mt-5 p-6 sm:p-8">
-      <div class="h-3 w-32 animate-pulse rounded bg-surface-2" />
-      <div class="mx-auto mt-6 h-32 w-52 animate-pulse rounded bg-surface-2" />
+      <div class="h-3 w-32 animate-pulse rounded-[2px] bg-surface-2" />
+      <div class="mx-auto mt-6 h-32 w-52 animate-pulse rounded-[2px] bg-surface-2" />
       <div class="mt-6 grid gap-2 sm:grid-cols-2">
-        <div v-for="index in 4" :key="index" class="h-12 animate-pulse rounded-[10px] bg-surface-2" />
+        <div v-for="index in 4" :key="index" class="h-12 animate-pulse rounded-[4px] bg-surface-2" />
       </div>
     </div>
 
     <template v-else-if="finished">
       <section class="panel mt-5 overflow-hidden">
-        <div class="border-b border-line bg-surface-2/40 px-6 py-8 text-center sm:px-10 sm:py-10">
-          <span class="eyebrow">Flag quiz complete</span>
-          <p class="mt-3 font-display text-[4.5rem] leading-none tnum tracking-[-0.03em]">
-            {{ percent }}<span class="text-3xl">%</span>
-          </p>
-          <p class="mt-2 text-sm text-ink-soft">
-            {{ correctCount }} of {{ TOTAL_ROUNDS }} correct
-            <span v-if="saving" class="text-ink-faint"> · saving…</span>
-          </p>
+        <div class="grid gap-6 border-b border-line px-6 py-8 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end sm:px-10 sm:py-10">
+          <div>
+            <p class="eyebrow">Flag quiz complete</p>
+            <p class="mt-3 font-display text-[5rem] leading-[0.8] tnum tracking-[-0.03em]">
+              {{ percent }}<span class="text-2xl text-ink-faint">%</span>
+            </p>
+          </div>
+          <div class="sm:pb-1">
+            <p class="font-display text-2xl tracking-[-0.01em]">
+              {{ correctCount }} of {{ TOTAL_ROUNDS }} correct
+            </p>
+            <p class="mt-2 text-sm text-ink-soft">
+              {{ saving ? 'Saving your score…' : 'Your score has been added to the board.' }}
+            </p>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center justify-center gap-2 px-6 py-5">
-          <button type="button" class="btn btn-primary" @click="load">
-            <RotateCcw class="size-4" /> Play again
-          </button>
-          <RouterLink to="/scores" class="btn btn-outline">
-            <Trophy class="size-4" /> Score board
-          </RouterLink>
-          <RouterLink to="/geo/map" class="btn btn-ghost">Try the map quiz</RouterLink>
+        <div class="px-6 py-5 sm:px-10">
+          <div class="meter">
+            <div class="meter-fill" :style="{ width: `${percent}%` }" />
+          </div>
+          <div class="mt-5 flex flex-wrap items-center gap-2">
+            <button type="button" class="btn btn-primary" @click="load">
+              <RotateCcw class="size-4" /> Play again
+            </button>
+            <RouterLink to="/scores" class="btn btn-outline">
+              <Trophy class="size-4" /> Score board
+            </RouterLink>
+            <RouterLink to="/geo/map" class="btn btn-ghost">Try the map quiz</RouterLink>
+          </div>
         </div>
       </section>
     </template>
 
     <template v-else-if="target">
       <div class="mt-5">
-        <div class="flex items-center justify-between gap-3 text-[11px] text-ink-faint">
-          <span class="font-mono uppercase tracking-[0.12em]">
-            Round {{ Math.min(round, TOTAL_ROUNDS) }} of {{ TOTAL_ROUNDS }}
+        <div class="flex items-center justify-between gap-3">
+          <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint">
+            Round {{ String(Math.min(round, TOTAL_ROUNDS)).padStart(2, '0') }} / {{ TOTAL_ROUNDS }}
           </span>
-          <span class="tnum">Score {{ correctCount }}</span>
+          <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint tnum">
+            Score {{ correctCount }}
+          </span>
         </div>
         <div
-          class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2"
+          class="meter mt-2"
           role="progressbar"
           :aria-valuenow="round"
           aria-valuemin="1"
           :aria-valuemax="TOTAL_ROUNDS"
         >
-          <div
-            class="h-full rounded-full bg-quiz-geo transition-[width] duration-150 ease-out"
-            :style="{ width: `${progress}%` }"
-          />
+          <div class="meter-fill" :style="{ width: `${progress}%` }" />
         </div>
       </div>
 
       <section class="panel mt-5 p-5 sm:p-8">
-        <h1 class="font-display text-2xl tracking-[-0.01em]">Which country is this?</h1>
-        <p class="mt-1 text-[13px] text-ink-soft">Choose one of the four options.</p>
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <span class="eyebrow">Round {{ Math.min(round, TOTAL_ROUNDS) }}</span>
+            <h1 class="display-2 mt-2">Which country is this?</h1>
+          </div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
+            {{ correctCount }} correct
+          </span>
+        </div>
 
-        <div class="mt-5 flex justify-center rounded-[10px] border border-line bg-surface-2/50 p-6 sm:p-8">
+        <div class="relative mt-5 flex justify-center overflow-hidden rounded-[4px] border border-line bg-surface-2/50 p-6 sm:p-8">
+          <span class="pointer-events-none absolute left-3 top-3 size-3 border-l border-t border-line-strong" />
+          <span class="pointer-events-none absolute right-3 top-3 size-3 border-r border-t border-line-strong" />
+          <span class="pointer-events-none absolute bottom-3 left-3 size-3 border-b border-l border-line-strong" />
+          <span class="pointer-events-none absolute bottom-3 right-3 size-3 border-b border-r border-line-strong" />
           <img
             :src="flagUrl(isoOf(target) ?? '')"
             :alt="answered ? `Flag of ${target.name}` : 'Flag to identify'"
-            class="max-h-36 w-auto rounded-[4px] border border-line-strong"
+            class="max-h-36 w-auto rounded-[2px] border border-line-strong shadow-[0_1px_0_rgba(0,0,0,0.08)]"
           />
         </div>
 
@@ -212,28 +230,16 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
             v-for="(choice, index) in choices"
             :key="choice.id"
             type="button"
-            class="flex min-h-11 items-center gap-3 rounded-[10px] border px-4 py-2.5 text-left text-sm transition-colors duration-150 disabled:cursor-default"
+            class="option min-h-12 items-center"
             :class="[
-              answered && choice.id === target.id
-                ? 'border-success/60 bg-success/10 text-success'
-                : answered && choice.id === selectedId
-                  ? 'border-danger/60 bg-danger/10 text-danger'
-                  : 'border-line-strong text-ink hover:border-ink-faint hover:bg-surface-2',
-              answered && choice.id !== target.id && choice.id !== selectedId ? 'opacity-55' : '',
+              answered && choice.id === target.id ? 'is-correct' : '',
+              answered && choice.id === selectedId && choice.id !== target.id ? 'is-wrong' : '',
+              answered && choice.id !== target.id && choice.id !== selectedId ? 'is-muted' : '',
             ]"
             :disabled="answered"
             @click="onChoose(choice)"
           >
-            <span
-              class="grid size-6 shrink-0 place-items-center rounded-[6px] border font-mono text-[11px]"
-              :class="
-                answered && choice.id === target.id
-                  ? 'border-success/50 text-success'
-                  : answered && choice.id === selectedId
-                    ? 'border-danger/50 text-danger'
-                    : 'border-line-strong text-ink-faint'
-              "
-            >
+            <span class="option-key">
               <Check v-if="answered && choice.id === target.id" class="size-3.5" />
               <X v-else-if="answered && choice.id === selectedId" class="size-3.5" />
               <template v-else>{{ index + 1 }}</template>
@@ -244,22 +250,21 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 
         <div
           v-if="answered"
-          class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border px-4 py-3"
+          class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[4px] border px-4 py-3"
           :class="isCorrect ? 'border-success/40 bg-success/5' : 'border-danger/40 bg-danger/5'"
         >
           <p class="flex items-center gap-2 text-sm" :class="isCorrect ? 'text-success' : 'text-danger'">
             <component :is="isCorrect ? Check : X" class="size-4 shrink-0" />
-            <span>
-              {{ isCorrect ? 'Correct.' : `Not quite — it was ${target.name}.` }}
-            </span>
+            <span>{{ isCorrect ? 'Correct.' : `Not quite — it was ${target.name}.` }}</span>
           </p>
           <button type="button" class="btn btn-primary btn-sm" @click="nextRound">
             {{ round >= TOTAL_ROUNDS ? 'See result' : 'Next round' }}
           </button>
         </div>
 
-        <p v-else class="mt-4 text-center text-[11px] text-ink-faint">
-          Keys 1–4 to answer · Enter for the next round
+        <p v-else class="mt-5 flex items-center justify-center gap-1.5 text-[11px] text-ink-faint">
+          <span class="kbd">1</span>–<span class="kbd">4</span> to answer ·
+          <span class="kbd">Enter</span> for the next round
         </p>
       </section>
     </template>

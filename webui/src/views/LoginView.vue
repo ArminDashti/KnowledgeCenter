@@ -31,37 +31,57 @@ async function onSubmit() {
 </script>
 
 <template>
-  <div class="mx-auto grid max-w-4xl overflow-hidden rounded-[14px] border border-line bg-surface md:grid-cols-[0.9fr_1.1fr]">
-    <div class="hidden flex-col justify-between border-r border-line bg-surface-2/50 p-8 md:flex">
-      <div>
-        <span class="grid size-10 place-items-center rounded-[10px] bg-ink font-display text-lg italic text-canvas">
+  <div
+    class="mx-auto grid max-w-5xl overflow-hidden rounded-[6px] border border-line bg-surface md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]"
+  >
+    <div class="relative hidden flex-col justify-between overflow-hidden bg-ink p-8 text-canvas md:flex lg:p-10">
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute -bottom-16 -right-6 font-display text-[16rem] italic leading-none text-canvas/[0.06]"
+      >
+        K
+      </span>
+
+      <div class="relative flex items-center justify-between">
+        <span
+          class="grid size-10 place-items-center rounded-[3px] border border-canvas/30 font-display text-lg italic"
+        >
           K
         </span>
-        <h1 class="mt-8 font-display text-3xl leading-[1.1] tracking-[-0.02em]">
-          Welcome back to<br /><em class="italic text-brand">the archive.</em>
+        <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-canvas/55">Est. archive</span>
+      </div>
+
+      <div class="relative mt-16">
+        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-canvas/55">Member access</p>
+        <h1 class="mt-4 font-display text-[2.5rem] leading-[1.03] tracking-[-0.02em] lg:text-[2.9rem]">
+          Welcome back to<br />the archive.
         </h1>
-        <p class="mt-4 max-w-xs text-sm leading-6 text-ink-soft">
+        <p class="mt-4 max-w-xs text-sm leading-6 text-canvas/70">
           Read what you saved, then prove it with a quiz. One account keeps your scores together.
         </p>
       </div>
-      <ul class="space-y-2 text-[13px] text-ink-soft">
-        <li class="flex items-center gap-2"><span class="size-1.5 rounded-full bg-brand" /> Four library sections</li>
-        <li class="flex items-center gap-2"><span class="size-1.5 rounded-full bg-quiz-cs" /> CS quiz topics</li>
-        <li class="flex items-center gap-2"><span class="size-1.5 rounded-full bg-quiz-geo" /> Flag and map rounds</li>
-      </ul>
+
+      <ol class="relative mt-16 space-y-2.5 border-t border-canvas/15 pt-5 font-mono text-[10px] uppercase tracking-[0.12em] text-canvas/60">
+        <li class="flex gap-3"><span class="text-canvas/40">01</span> Four library sections</li>
+        <li class="flex gap-3"><span class="text-canvas/40">02</span> CS quiz topics</li>
+        <li class="flex gap-3"><span class="text-canvas/40">03</span> Flag and map rounds</li>
+      </ol>
     </div>
 
-    <div class="p-6 sm:p-8">
+    <div class="p-6 sm:p-8 lg:p-10">
       <div class="md:hidden">
-        <span class="grid size-9 place-items-center rounded-[9px] bg-ink font-display text-base italic text-canvas">
+        <span
+          class="grid size-9 place-items-center rounded-[3px] bg-ink font-display text-base italic text-canvas"
+        >
           K
         </span>
       </div>
-      <p class="eyebrow mt-5 md:mt-0">Sign in</p>
-      <h2 class="mt-2 font-display text-2xl tracking-[-0.01em]">Log in</h2>
-      <p class="mt-1 text-[13px] text-ink-soft">Use your username and password.</p>
 
-      <form class="mt-6 space-y-4" @submit.prevent="onSubmit">
+      <p class="eyebrow mt-6 md:mt-0">Sign in</p>
+      <h2 class="display-2 mt-2">Log in</h2>
+      <p class="mt-2 text-[13px] text-ink-soft">Use your username and password.</p>
+
+      <form class="mt-7 space-y-4" @submit.prevent="onSubmit">
         <div>
           <label for="login-username" class="label">Username</label>
           <div class="relative">
@@ -93,11 +113,7 @@ async function onSubmit() {
           </div>
         </div>
 
-        <p
-          v-if="errorMessage"
-          class="rounded-[10px] border border-danger/30 bg-danger/5 px-3.5 py-2.5 text-sm text-danger"
-          role="alert"
-        >
+        <p v-if="errorMessage" class="notice notice-danger" role="alert">
           {{ errorMessage }}
         </p>
 
@@ -107,8 +123,14 @@ async function onSubmit() {
         </button>
       </form>
 
-      <p class="mt-5 text-[13px] text-ink-soft">
-        No account?
+      <div class="mt-7 flex items-center gap-3">
+        <span class="h-px flex-1 bg-line" />
+        <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint">or</span>
+        <span class="h-px flex-1 bg-line" />
+      </div>
+
+      <p class="mt-4 text-[13px] text-ink-soft">
+        No account yet?
         <RouterLink to="/signup" class="font-medium text-brand hover:underline">Create one</RouterLink>
       </p>
     </div>

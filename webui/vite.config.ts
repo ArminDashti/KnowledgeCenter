@@ -15,8 +15,8 @@ export default defineConfig({
         name: 'Knowledge Center',
         short_name: 'Knowledge',
         description: 'Import and browse scraped website knowledge',
-        theme_color: '#121110',
-        background_color: '#f6f3ec',
+        theme_color: '#131210',
+        background_color: '#f2eee5',
         display: 'standalone',
         start_url: '/',
         icons: [

@@ -29,6 +29,7 @@ function toRankedRows(entries: ScoreBoardEntry[]): RankedRow[] {
 const entries = ref<ScoreBoardEntry[]>([])
 const loading = ref(true)
 const errorMessage = ref<string | null>(null)
+const activeKind = ref('cs')
 
 const tables = computed(() => {
   const cs = entries.value.filter((entry) => entry.kind === 'cs')
@@ -65,6 +66,8 @@ const tables = computed(() => {
   ]
 })
 
+const activeTable = computed(() => tables.value.find((table) => table.key === activeKind.value) ?? tables.value[0]!)
+
 async function load() {
   loading.value = true
   errorMessage.value = null
@@ -83,51 +86,77 @@ onMounted(load)
 
 <template>
   <div class="mx-auto max-w-6xl">
-    <header class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p class="eyebrow">Scores</p>
-        <h1 class="mt-3 font-display text-[2.1rem] leading-tight tracking-[-0.02em]">Score board</h1>
-        <p class="mt-2 max-w-xl text-sm leading-6 text-ink-soft">
-          One row per reader, ranked by a fair score that accounts for how many questions they answered.
-        </p>
+    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-7">
+      <div class="flex items-start gap-4">
+        <span class="hidden font-display text-[2.75rem] italic leading-none text-brand sm:block">02</span>
+        <div>
+          <p class="eyebrow">Records · Leaderboard</p>
+          <h1 class="display-1 mt-2">Score board</h1>
+          <p class="lede mt-3">
+            One row per reader, ranked by a fair score that accounts for how many questions they answered.
+          </p>
+        </div>
       </div>
       <RouterLink to="/quiz" class="btn btn-outline btn-sm">
         <BookOpen class="size-3.5" /> Play a quiz
       </RouterLink>
     </header>
 
-    <p
-      v-if="errorMessage"
-      class="mt-5 rounded-[10px] border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
-    >
+    <p v-if="errorMessage" class="notice notice-danger mt-5" role="alert">
       {{ errorMessage }}
     </p>
 
-    <div v-if="loading" class="mt-8 grid gap-4 xl:grid-cols-2">
-      <div v-for="index in 2" :key="index" class="panel space-y-3 p-5">
-        <div class="h-4 w-28 animate-pulse rounded bg-surface-2" />
-        <div v-for="row in 4" :key="row" class="h-9 animate-pulse rounded bg-surface-2" />
-      </div>
+    <div v-if="loading" class="panel mt-7 space-y-3 p-5">
+      <div class="h-8 w-64 animate-pulse rounded-[2px] bg-surface-2" />
+      <div v-for="row in 5" :key="row" class="h-11 animate-pulse rounded-[2px] bg-surface-2" />
     </div>
 
-    <div v-else class="mt-8 grid gap-4 xl:grid-cols-2">
-      <section v-for="table in tables" :key="table.key" class="panel overflow-hidden">
-        <header class="flex items-start gap-3 border-b border-line px-5 py-4">
-          <span
-            class="grid size-9 shrink-0 place-items-center rounded-[9px]"
-            :style="{ color: table.accent, background: `color-mix(in oklab, ${table.accent} 10%, transparent)` }"
+    <template v-else>
+      <div class="mt-7 flex flex-wrap items-center justify-between gap-3">
+        <div class="seg" role="tablist" aria-label="Score category">
+          <button
+            v-for="table in tables"
+            :key="table.key"
+            type="button"
+            role="tab"
+            class="seg-item"
+            :class="{ 'is-active': activeKind === table.key }"
+            :aria-selected="activeKind === table.key"
+            @click="activeKind = table.key"
           >
-            <component :is="table.icon" class="size-4" :stroke-width="1.7" />
+            <component :is="table.icon" class="size-3.5" :stroke-width="1.7" />
+            {{ table.title }}
+            <span class="font-mono text-[10px] opacity-70 tnum">{{ table.rows.length }}</span>
+          </button>
+        </div>
+        <p class="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
+          Fair rank · Wilson bound
+        </p>
+      </div>
+
+      <section class="mt-4 border border-line bg-surface" role="tabpanel">
+        <header class="flex flex-wrap items-start gap-3 border-b border-line px-5 py-4">
+          <span
+            class="grid size-9 shrink-0 place-items-center rounded-[3px] border border-line"
+            :style="{ color: activeTable.accent }"
+          >
+            <component :is="activeTable.icon" class="size-4" :stroke-width="1.7" />
           </span>
           <span class="min-w-0">
-            <h2 class="font-display text-lg leading-tight tracking-[-0.01em]">{{ table.title }}</h2>
-            <p class="mt-0.5 text-[11px] leading-4 text-ink-faint">{{ table.description }}</p>
+            <h2 class="font-display text-lg leading-tight tracking-[-0.01em]">{{ activeTable.title }}</h2>
+            <p class="mt-0.5 text-[11px] leading-4 text-ink-faint">{{ activeTable.description }}</p>
+          </span>
+          <span class="ml-auto font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint tnum">
+            {{ activeTable.rows.length }} ranked
           </span>
         </header>
 
-        <div v-if="!table.rows.length" class="px-5 py-10 text-center">
+        <div v-if="!activeTable.rows.length" class="px-5 py-14 text-center">
           <Trophy class="mx-auto size-5 text-ink-faint" :stroke-width="1.5" />
-          <p class="mt-2 text-sm text-ink-soft">{{ table.empty }}</p>
+          <p class="mt-2 text-sm text-ink-soft">{{ activeTable.empty }}</p>
+          <RouterLink to="/quiz" class="btn btn-outline btn-sm mt-4">
+            <BookOpen class="size-3.5" /> Play a quiz
+          </RouterLink>
         </div>
 
         <template v-else>
@@ -135,50 +164,72 @@ onMounted(load)
             <table class="w-full border-collapse text-left text-sm">
               <thead>
                 <tr class="table-head">
-                  <th class="px-4 py-2.5 font-medium">Rank</th>
+                  <th class="w-16 px-5 py-2.5 font-medium">Rank</th>
                   <th class="px-2 py-2.5 font-medium">Reader</th>
                   <th class="px-2 py-2.5 text-right font-medium">Q</th>
                   <th class="px-2 py-2.5 text-right font-medium">Right</th>
                   <th class="px-2 py-2.5 text-right font-medium">Wrong</th>
-                  <th class="px-4 py-2.5 text-right font-medium">Score</th>
+                  <th class="px-5 py-2.5 text-right font-medium">Accuracy</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="row in table.rows" :key="row.username" class="table-row">
-                  <td class="px-4 py-2.5">
+                <tr
+                  v-for="row in activeTable.rows"
+                  :key="row.username"
+                  class="table-row"
+                  :class="row.rank === 1 ? 'bg-brand/[0.035]' : ''"
+                >
+                  <td class="px-5 py-3">
                     <span
-                      class="inline-grid min-w-6 place-items-center rounded-[6px] px-1.5 py-0.5 font-mono text-[11px] tnum"
-                      :class="row.rank === 1 ? 'bg-brand/10 text-brand' : 'text-ink-faint'"
+                      class="font-display text-lg leading-none tnum"
+                      :class="row.rank <= 3 ? 'text-ink' : 'text-ink-faint'"
                     >
-                      {{ row.rank }}
+                      {{ String(row.rank).padStart(2, '0') }}
                     </span>
                   </td>
-                  <td class="px-2 py-2.5">
+                  <td class="px-2 py-3">
                     <RouterLink class="font-medium hover:text-brand" :to="`/profile/${row.username}`">
                       {{ row.username }}
                     </RouterLink>
                   </td>
-                  <td class="px-2 py-2.5 text-right tnum text-ink-soft">{{ row.answered }}</td>
-                  <td class="px-2 py-2.5 text-right tnum">{{ row.correct }}</td>
-                  <td class="px-2 py-2.5 text-right tnum text-ink-faint">{{ row.wrong }}</td>
-                  <td class="px-4 py-2.5 text-right font-display text-base tnum">{{ row.score }}%</td>
+                  <td class="px-2 py-3 text-right tnum text-ink-soft">{{ row.answered }}</td>
+                  <td class="px-2 py-3 text-right tnum">{{ row.correct }}</td>
+                  <td class="px-2 py-3 text-right tnum text-ink-faint">{{ row.wrong }}</td>
+                  <td class="px-5 py-3">
+                    <div class="flex items-center justify-end gap-3">
+                      <div class="meter hidden w-24 md:block" aria-hidden="true">
+                        <div class="meter-fill" :style="{ width: `${row.score}%` }" />
+                      </div>
+                      <span class="w-11 text-right font-display text-base tnum">{{ row.score }}%</span>
+                    </div>
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <ul class="divide-y divide-line sm:hidden">
-            <li v-for="row in table.rows" :key="row.username" class="flex items-center gap-3 px-4 py-3">
-              <span class="w-5 text-center font-mono text-[11px] tnum text-ink-faint">{{ row.rank }}</span>
+            <li v-for="row in activeTable.rows" :key="row.username" class="flex items-center gap-3 px-4 py-3">
+              <span
+                class="w-6 font-display text-base tnum"
+                :class="row.rank <= 3 ? 'text-ink' : 'text-ink-faint'"
+              >
+                {{ String(row.rank).padStart(2, '0') }}
+              </span>
               <RouterLink class="min-w-0 flex-1 truncate text-sm font-medium" :to="`/profile/${row.username}`">
                 {{ row.username }}
               </RouterLink>
-              <span class="text-[11px] tnum text-ink-faint">{{ row.correct }}/{{ row.answered }}</span>
+              <span class="font-mono text-[11px] text-ink-faint tnum">{{ row.correct }}/{{ row.answered }}</span>
               <span class="font-display text-base tnum">{{ row.score }}%</span>
             </li>
           </ul>
         </template>
       </section>
-    </div>
+
+      <p class="mt-4 max-w-2xl text-[11px] leading-5 text-ink-faint">
+        A reader's score pools every attempt in this category. The ranking uses the lower bound of a
+        95% confidence interval, so a single lucky run does not outrank a sustained record.
+      </p>
+    </template>
   </div>
 </template>

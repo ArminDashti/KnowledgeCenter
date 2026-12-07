@@ -52,47 +52,47 @@
   --ff-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
   --ff-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
-  --radius: 12px;
-  --radius-sm: 10px;
-  --radius-lg: 14px;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-lg: 10px;
 
-  --canvas: #f7f3ea;
-  --surface: #fffdf8;
-  --surface-2: #efe9dd;
-  --ink: #1c1917;
-  --ink-soft: #57514a;
-  --ink-faint: #746b5f;
-  --line: #e4dccd;
-  --line-strong: #cfc3af;
-  --brand: #a94e08;
-  --brand-strong: #883d04;
-  --on-brand: #fff8ef;
+  --canvas: #f2eee5;
+  --surface: #fbf8f1;
+  --surface-2: #e7e0d2;
+  --ink: #17150f;
+  --ink-soft: #514b41;
+  --ink-faint: #6b6154;
+  --line: #ddd5c4;
+  --line-strong: #bfb49e;
+  --brand: #b33a12;
+  --brand-strong: #8c2b0b;
+  --on-brand: #fff8ee;
   --success: #2f6b45;
   --danger: #a12b2b;
 
-  --topic-history: #87503a;
-  --topic-tech: #356171;
-  --topic-science: #4e6b3b;
-  --topic-engineering: #7a5a1f;
-  --quiz-cs: #59498a;
-  --quiz-geo: #2f6f60;
+  --topic-history: #8a4a2c;
+  --topic-tech: #2c566f;
+  --topic-science: #4c6335;
+  --topic-engineering: #7a5a1c;
+  --quiz-cs: #413a73;
+  --quiz-geo: #22645a;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --canvas: #171411;
-  --surface: #201c18;
-  --surface-2: #2a241e;
-  --ink: #f3ece1;
-  --ink-soft: #c7bbab;
-  --ink-faint: #9a8f80;
-  --line: #352e26;
-  --line-strong: #4a4034;
-  --brand: #e8a33d;
-  --brand-strong: #f2b45c;
-  --on-brand: #1c1917;
-  --success: #6fbf8c;
+  --canvas: #131210;
+  --surface: #1b1915;
+  --surface-2: #25221b;
+  --ink: #f1ecdf;
+  --ink-soft: #c3b9a8;
+  --ink-faint: #8e8577;
+  --line: #2f2b23;
+  --line-strong: #484134;
+  --brand: #ff7a45;
+  --brand-strong: #ff9666;
+  --on-brand: #17150f;
+  --success: #74c38f;
   --danger: #e58a8a;
 
   --topic-history: #d99a78;
@@ -107,18 +107,18 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --canvas: #171411;
-    --surface: #201c18;
-    --surface-2: #2a241e;
-    --ink: #f3ece1;
-    --ink-soft: #c7bbab;
-    --ink-faint: #9a8f80;
-    --line: #352e26;
-    --line-strong: #4a4034;
-    --brand: #e8a33d;
-    --brand-strong: #f2b45c;
-    --on-brand: #1c1917;
-    --success: #6fbf8c;
+    --canvas: #131210;
+    --surface: #1b1915;
+    --surface-2: #25221b;
+    --ink: #f1ecdf;
+    --ink-soft: #c3b9a8;
+    --ink-faint: #8e8577;
+    --line: #2f2b23;
+    --line-strong: #484134;
+    --brand: #ff7a45;
+    --brand-strong: #ff9666;
+    --on-brand: #17150f;
+    --success: #74c38f;
     --danger: #e58a8a;
 
     --topic-history: #d99a78;
@@ -151,12 +151,12 @@ body {
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--brand) 24%, transparent);
+  background: color-mix(in oklab, var(--brand) 22%, transparent);
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -174,41 +174,81 @@ body {
 
 @layer components {
   .panel {
-    @apply rounded-[12px] border border-line bg-surface;
+    @apply rounded-[6px] border border-line bg-surface;
+  }
+
+  .sheet {
+    @apply rounded-[6px] border border-line bg-surface;
   }
 
   .eyebrow {
-    @apply font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-faint;
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-faint;
   }
 
   .tnum {
     font-variant-numeric: tabular-nums;
   }
 
+  .display-1 {
+    @apply font-display text-[2.35rem] leading-[0.98] tracking-[-0.03em] text-ink sm:text-[3rem] lg:text-[3.6rem];
+  }
+  .display-2 {
+    @apply font-display text-[1.7rem] leading-[1.04] tracking-[-0.02em] text-ink sm:text-[2rem];
+  }
+  .display-3 {
+    @apply font-display text-[1.3rem] leading-[1.15] tracking-[-0.015em] text-ink;
+  }
+
+  .lede {
+    @apply max-w-[42rem] text-sm leading-6 text-ink-soft sm:text-[0.95rem] sm:leading-7;
+  }
+
+  .index-num {
+    @apply font-mono text-[11px] font-medium tracking-[0.08em] text-ink-faint;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rule {
+    @apply border-t border-line;
+  }
+
+  .link {
+    @apply text-ink-soft underline decoration-line-strong decoration-1 underline-offset-4 transition-colors hover:text-brand hover:decoration-brand;
+  }
+
   .btn {
-    @apply inline-flex h-11 select-none items-center justify-center gap-2 rounded-[10px] border border-transparent px-5 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex h-11 select-none items-center justify-center gap-2 rounded-[4px] border border-transparent px-5 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-45;
   }
   .btn-primary {
+    @apply bg-ink text-canvas;
+  }
+  .btn-primary:hover {
+    background: color-mix(in oklab, var(--ink) 86%, var(--brand));
+  }
+  .btn-brand {
     @apply bg-brand text-on-brand hover:bg-brand-strong;
   }
   .btn-outline {
-    @apply border-line-strong bg-transparent text-ink hover:bg-surface-2;
+    @apply border-line-strong bg-transparent text-ink hover:border-ink hover:bg-surface-2;
   }
   .btn-ghost {
     @apply text-ink-soft hover:bg-surface-2 hover:text-ink;
   }
   .btn-danger {
-    @apply border-danger/40 bg-transparent text-danger hover:bg-danger/10;
+    @apply border-danger/45 bg-transparent text-danger hover:bg-danger/10;
   }
   .btn-sm {
-    @apply h-9 gap-1.5 rounded-[9px] px-3 text-xs;
+    @apply h-9 gap-1.5 rounded-[4px] px-3 text-xs;
+  }
+  .btn-lg {
+    @apply h-12 px-6 text-[0.95rem];
   }
   .btn-block {
     @apply w-full;
   }
 
   .field {
-    @apply h-11 w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-sm text-ink transition-colors duration-150 placeholder:text-ink-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+    @apply h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3.5 text-sm text-ink transition-colors duration-150 placeholder:text-ink-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20;
   }
 
   .label {
@@ -216,48 +256,157 @@ body {
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface-2 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-soft;
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-[3px] border border-line bg-surface-2 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-soft;
   }
-
   .chip-history {
     color: var(--topic-history);
     border-color: color-mix(in oklab, var(--topic-history) 32%, transparent);
-    background: color-mix(in oklab, var(--topic-history) 10%, transparent);
+    background: color-mix(in oklab, var(--topic-history) 9%, transparent);
   }
   .chip-tech {
     color: var(--topic-tech);
     border-color: color-mix(in oklab, var(--topic-tech) 32%, transparent);
-    background: color-mix(in oklab, var(--topic-tech) 10%, transparent);
+    background: color-mix(in oklab, var(--topic-tech) 9%, transparent);
   }
   .chip-science {
     color: var(--topic-science);
     border-color: color-mix(in oklab, var(--topic-science) 32%, transparent);
-    background: color-mix(in oklab, var(--topic-science) 10%, transparent);
+    background: color-mix(in oklab, var(--topic-science) 9%, transparent);
   }
   .chip-engineering {
     color: var(--topic-engineering);
     border-color: color-mix(in oklab, var(--topic-engineering) 32%, transparent);
-    background: color-mix(in oklab, var(--topic-engineering) 10%, transparent);
+    background: color-mix(in oklab, var(--topic-engineering) 9%, transparent);
   }
 
   .nav-link {
-    @apply flex min-h-10 items-center gap-3 rounded-[10px] px-3 py-2 text-sm text-ink-soft transition-colors duration-150 hover:bg-surface-2 hover:text-ink;
+    @apply flex min-h-10 items-center gap-3 rounded-[3px] border-l-2 border-transparent px-3 py-2 text-sm text-ink-soft transition-colors duration-150 hover:bg-surface-2 hover:text-ink;
   }
   .nav-link.is-active {
     @apply bg-surface-2 text-ink;
-    box-shadow: inset 2px 0 0 var(--brand);
+    border-left-color: var(--brand);
   }
 
-  .section-title {
-    @apply font-display text-[1.6rem] leading-tight tracking-[-0.01em] text-ink;
+  .tab {
+    display: flex;
+    min-height: 56px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-top: 2px solid transparent;
+    color: var(--ink-faint);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    transition: color 150ms ease-out, border-color 150ms ease-out;
+  }
+  .tab:hover {
+    color: var(--ink);
+  }
+  .tab.is-active {
+    border-top-color: var(--brand);
+    color: var(--brand);
+  }
+  .tab.is-active svg {
+    stroke-width: 2.1;
+  }
+  .tab-active {
+    border-top-color: var(--brand);
+    color: var(--brand);
+  }
+  .tab-active svg {
+    stroke-width: 2.1;
   }
 
   .table-head {
-    @apply border-b border-line text-left text-[11px] font-medium uppercase tracking-[0.08em] text-ink-faint;
+    @apply border-b border-line text-left font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-ink-faint;
   }
 
   .table-row {
-    @apply border-b border-line transition-colors duration-150 last:border-0 hover:bg-surface-2/60;
+    @apply border-b border-line transition-colors duration-150 last:border-0 hover:bg-surface-2/50;
+  }
+
+  .notice {
+    @apply flex items-start gap-2 rounded-[4px] border px-4 py-3 text-sm;
+  }
+  .notice-danger {
+    @apply border-danger/35 bg-danger/5 text-danger;
+  }
+  .notice-success {
+    @apply border-success/35 bg-success/5 text-success;
+  }
+  .notice-brand {
+    @apply border-brand/35 bg-brand/5 text-ink;
+  }
+
+  .meter {
+    @apply h-1.5 w-full overflow-hidden rounded-full bg-surface-2;
+  }
+  .meter-fill {
+    @apply h-full rounded-full bg-brand transition-[width] duration-200 ease-out;
+  }
+
+  .seg {
+    @apply flex flex-wrap items-center gap-1 border border-line bg-surface p-1;
+  }
+  .seg-item {
+    @apply inline-flex h-9 items-center gap-2 rounded-[3px] px-3 text-xs font-medium text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink;
+  }
+  .seg-item.is-active {
+    @apply bg-ink text-canvas hover:bg-ink hover:text-canvas;
+  }
+
+  .option {
+    @apply flex w-full items-start gap-3 rounded-[4px] border px-4 py-3 text-left text-sm transition-colors duration-150;
+    border-color: var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .option:hover:not(:disabled) {
+    border-color: var(--ink-faint);
+    background: var(--surface-2);
+  }
+  .option.is-selected {
+    border-color: var(--brand);
+    background: color-mix(in oklab, var(--brand) 8%, var(--surface));
+    box-shadow: inset 0 0 0 1px var(--brand);
+  }
+  .option.is-correct {
+    border-color: color-mix(in oklab, var(--success) 60%, transparent);
+    background: color-mix(in oklab, var(--success) 9%, transparent);
+    color: var(--success);
+  }
+  .option.is-wrong {
+    border-color: color-mix(in oklab, var(--danger) 60%, transparent);
+    background: color-mix(in oklab, var(--danger) 9%, transparent);
+    color: var(--danger);
+  }
+  .option.is-muted {
+    opacity: 0.45;
+  }
+  .option-key {
+    @apply mt-0.5 grid size-6 shrink-0 place-items-center rounded-[3px] border font-mono text-[11px];
+    border-color: var(--line-strong);
+    color: var(--ink-faint);
+  }
+  .option.is-selected .option-key {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  .option.is-correct .option-key {
+    border-color: color-mix(in oklab, var(--success) 55%, transparent);
+    color: var(--success);
+  }
+  .option.is-wrong .option-key {
+    border-color: color-mix(in oklab, var(--danger) 55%, transparent);
+    color: var(--danger);
+  }
+
+  .kbd {
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded-[3px] border border-line-strong bg-surface px-1 font-mono text-[10px] text-ink-faint;
   }
 }
 

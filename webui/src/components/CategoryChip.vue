@@ -10,7 +10,7 @@ const text = computed(() => props.label?.trim() || meta.value?.label || props.ca
 
 <template>
   <span class="chip" :class="`chip-${category}`">
-    <span class="size-1.5 rounded-full bg-current" />
+    <span class="h-2.5 w-[2px] bg-current" />
     {{ text }}
   </span>
 </template>

@@ -136,17 +136,17 @@ function continueDespiteMatches() {
         <textarea id="question-prompt" v-model="prompt" required rows="3" class="field h-auto py-2.5" />
       </div>
 
-      <div v-if="similarQuestions.length" class="rounded-[10px] border border-brand/40 bg-brand/5 p-3 text-sm">
+      <div v-if="similarQuestions.length" class="notice notice-brand flex-col items-stretch">
         <p class="font-medium text-ink">Similar questions found</p>
         <p class="mt-1 text-[12px] text-ink-soft">
           Review these matches before deciding whether to save this question.
         </p>
         <ul class="mt-2 list-disc space-y-1 pl-5 text-[12px] text-ink-soft">
           <li v-for="match in similarQuestions" :key="match.id">
-            {{ Math.round(match.similarity * 100) }}% · {{ match.prompt }}
+            {{ Math.round(match.similarity * 100) }}% Â· {{ match.prompt }}
           </li>
         </ul>
-        <button type="button" class="btn btn-outline btn-sm mt-3" @click="continueDespiteMatches">
+        <button type="button" class="btn btn-outline btn-sm mt-3 self-start" @click="continueDespiteMatches">
           Save anyway
         </button>
       </div>
@@ -194,18 +194,14 @@ function continueDespiteMatches() {
         </div>
       </div>
 
-      <p
-        v-if="errorMessage"
-        class="rounded-[10px] border border-danger/30 bg-danger/5 px-3.5 py-2.5 text-sm text-danger"
-        role="alert"
-      >
+      <p v-if="errorMessage" class="notice notice-danger" role="alert">
         {{ errorMessage }}
       </p>
 
       <div class="flex justify-end gap-2 border-t border-line pt-4">
         <button type="button" class="btn btn-outline btn-sm" @click="close">Cancel</button>
         <button type="submit" class="btn btn-primary btn-sm" :disabled="submitting">
-          {{ submitting ? 'Saving…' : isEdit() ? 'Save' : 'Add question' }}
+          {{ submitting ? 'Savingâ€¦' : isEdit() ? 'Save' : 'Add question' }}
         </button>
       </div>
     </form>

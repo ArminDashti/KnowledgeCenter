@@ -118,27 +118,19 @@ async function onDeleteAccount() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-4xl">
-    <header>
-      <p class="eyebrow">Account</p>
-      <h1 class="mt-3 font-display text-[2.1rem] leading-tight tracking-[-0.02em]">Your account</h1>
-      <p class="mt-2 text-sm leading-6 text-ink-soft">Update your profile, avatar, password, and appearance.</p>
+  <div class="mx-auto max-w-5xl">
+    <header class="border-b border-line pb-7">
+      <p class="eyebrow">Account · Settings</p>
+      <h1 class="display-1 mt-2">Your account</h1>
+      <p class="lede mt-3">Update your profile, avatar, password, and appearance.</p>
     </header>
 
     <transition name="fade">
       <div v-if="message || errorMessage" class="mt-5 space-y-2">
-        <p
-          v-if="message"
-          class="flex items-center gap-2 rounded-[10px] border border-success/30 bg-success/5 px-4 py-2.5 text-sm text-success"
-          role="status"
-        >
+        <p v-if="message" class="notice notice-success" role="status">
           <Check class="size-4 shrink-0" /> {{ message }}
         </p>
-        <p
-          v-if="errorMessage"
-          class="flex items-center gap-2 rounded-[10px] border border-danger/30 bg-danger/5 px-4 py-2.5 text-sm text-danger"
-          role="alert"
-        >
+        <p v-if="errorMessage" class="notice notice-danger" role="alert">
           <AlertTriangle class="size-4 shrink-0" /> {{ errorMessage }}
         </p>
       </div>
@@ -146,20 +138,20 @@ async function onDeleteAccount() {
 
     <div class="mt-6 grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
       <section class="panel p-5 sm:p-6">
-        <div class="flex items-center gap-3 border-b border-line pb-5">
+        <div class="flex flex-wrap items-center gap-4 border-b border-line pb-5">
           <img
             v-if="avatarUrl"
             :src="avatarUrl"
             alt=""
-            class="size-14 rounded-full border border-line object-cover"
+            class="size-14 rounded-[4px] border border-line object-cover"
           />
-          <span v-else class="grid size-14 place-items-center rounded-full bg-surface-2 font-display text-xl">
+          <span v-else class="grid size-14 place-items-center rounded-[4px] bg-ink font-display text-xl text-canvas">
             {{ initial }}
           </span>
           <div class="min-w-0 flex-1">
             <p class="truncate font-display text-lg leading-tight">{{ displayName }}</p>
-            <p class="truncate text-xs text-ink-faint">{{ user?.email }}</p>
-            <span v-if="isAdmin" class="chip mt-1.5 !text-brand !border-brand/30 !bg-brand/10">
+            <p class="truncate font-mono text-[11px] text-ink-faint">{{ user?.email }}</p>
+            <span v-if="isAdmin" class="chip mt-2 !border-brand/30 !bg-brand/10 !text-brand">
               <ShieldCheck class="size-3" /> Admin
             </span>
           </div>
@@ -193,7 +185,7 @@ async function onDeleteAccount() {
 
       <div class="space-y-4">
         <section class="panel p-5 sm:p-6">
-          <h2 class="font-display text-lg tracking-[-0.01em]">Password</h2>
+          <h2 class="display-3">Password</h2>
           <form class="mt-4 space-y-3" @submit.prevent="onChangePassword">
             <div>
               <label for="account-current" class="label">Current password</label>
@@ -223,21 +215,21 @@ async function onDeleteAccount() {
         </section>
 
         <section class="panel flex items-center gap-3 p-5">
-          <span class="grid size-9 place-items-center rounded-[9px] bg-surface-2 text-ink-soft">
+          <span class="grid size-9 place-items-center rounded-[3px] border border-line text-ink-soft">
             <component :is="themeIcon" class="size-4" />
           </span>
           <div class="flex-1">
             <p class="text-sm font-medium">Appearance</p>
-            <p class="text-[11px] text-ink-faint">Theme: {{ themeLabel }}</p>
+            <p class="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">Theme: {{ themeLabel }}</p>
           </div>
           <button type="button" class="btn btn-outline btn-sm" @click="cycleTheme">Change</button>
         </section>
 
         <section class="panel border-danger/30 p-5">
-          <h2 class="flex items-center gap-2 font-display text-lg tracking-[-0.01em]">
+          <h2 class="display-3 flex items-center gap-2 !text-[1.1rem]">
             <AlertTriangle class="size-4 text-danger" /> Danger zone
           </h2>
-          <p class="mt-1 text-[12px] leading-5 text-ink-soft">
+          <p class="mt-1.5 text-[12px] leading-5 text-ink-soft">
             Deleting your account also removes your scores. This cannot be undone.
           </p>
           <button type="button" class="btn btn-danger btn-sm mt-3" @click="deleteOpen = true">

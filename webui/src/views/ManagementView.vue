@@ -161,11 +161,11 @@ function formatDate(iso: string): string {
 
 <template>
   <div class="mx-auto max-w-6xl">
-    <header class="flex flex-wrap items-end justify-between gap-4">
+    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-7">
       <div>
-        <p class="eyebrow">Admin</p>
-        <h1 class="mt-3 font-display text-[2.1rem] leading-tight tracking-[-0.02em]">Management</h1>
-        <p class="mt-2 text-sm leading-6 text-ink-soft">Quizzes, questions, and the invite code.</p>
+        <p class="eyebrow">Admin · Operations</p>
+        <h1 class="display-1 mt-2">Management</h1>
+        <p class="lede mt-3">Quizzes, questions, and the invite code.</p>
       </div>
       <RouterLink to="/admin/add-quiz" class="btn btn-primary btn-sm">
         <Plus class="size-3.5" /> Add quiz
@@ -174,18 +174,10 @@ function formatDate(iso: string): string {
 
     <transition name="fade">
       <div v-if="message || errorMessage" class="mt-5 space-y-2">
-        <p
-          v-if="message"
-          class="flex items-center gap-2 rounded-[10px] border border-success/30 bg-success/5 px-4 py-2.5 text-sm text-success"
-          role="status"
-        >
-          <Check class="size-4" /> {{ message }}
+        <p v-if="message" class="notice notice-success" role="status">
+          <Check class="size-4 shrink-0" /> {{ message }}
         </p>
-        <p
-          v-if="errorMessage"
-          class="rounded-[10px] border border-danger/30 bg-danger/5 px-4 py-2.5 text-sm text-danger"
-          role="alert"
-        >
+        <p v-if="errorMessage" class="notice notice-danger" role="alert">
           {{ errorMessage }}
         </p>
       </div>
@@ -194,11 +186,13 @@ function formatDate(iso: string): string {
     <section class="panel mt-6 p-5 sm:p-6">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 class="font-display text-lg tracking-[-0.01em]">Invite code</h2>
+          <p class="eyebrow">Access</p>
+          <h2 class="display-3 mt-1.5">Invite code</h2>
           <p class="mt-0.5 text-[12px] text-ink-soft">Required for every new signup.</p>
         </div>
+        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">Shared secret</span>
       </div>
-      <div class="mt-3 flex max-w-lg flex-wrap gap-2">
+      <div class="mt-4 flex max-w-lg flex-wrap gap-2">
         <input
           v-model="inviteCode"
           class="field min-w-[12rem] flex-1 font-mono text-[13px]"
@@ -211,17 +205,17 @@ function formatDate(iso: string): string {
       </div>
     </section>
 
-    <section class="mt-6">
-      <div class="flex items-end justify-between gap-3">
-        <h2 class="font-display text-lg tracking-[-0.01em]">Quizzes</h2>
+    <section class="mt-10">
+      <div class="flex items-baseline justify-between gap-3 border-b border-line pb-3">
+        <h2 class="display-2">Quizzes</h2>
         <span class="eyebrow">{{ quizzes.length }} total</span>
       </div>
 
-      <div v-if="loading" class="panel mt-3 space-y-2 p-4">
-        <div v-for="row in 4" :key="row" class="h-10 animate-pulse rounded bg-surface-2" />
+      <div v-if="loading" class="panel mt-4 space-y-2 p-4">
+        <div v-for="row in 4" :key="row" class="h-10 animate-pulse rounded-[2px] bg-surface-2" />
       </div>
 
-      <div v-else-if="quizzes.length" class="panel mt-3 overflow-hidden">
+      <div v-else-if="quizzes.length" class="mt-4 border border-line bg-surface">
         <div class="hidden md:block">
           <table class="w-full border-collapse text-left text-sm">
             <thead>
@@ -263,7 +257,7 @@ function formatDate(iso: string): string {
                   </div>
                   <span v-else class="text-ink-faint">—</span>
                 </td>
-                <td class="whitespace-nowrap px-3 py-3 text-[11px] text-ink-faint">
+                <td class="whitespace-nowrap px-3 py-3 font-mono text-[10px] text-ink-faint">
                   {{ formatDate(quiz.created_at) }}
                 </td>
                 <td class="px-5 py-3">
@@ -317,7 +311,7 @@ function formatDate(iso: string): string {
         </ul>
       </div>
 
-      <div v-else class="panel mt-3 px-6 py-14 text-center">
+      <div v-else class="panel mt-4 px-6 py-16 text-center">
         <List class="mx-auto size-6 text-ink-faint" :stroke-width="1.5" />
         <p class="mt-3 font-display text-xl">No quizzes yet</p>
         <p class="mt-1 text-sm text-ink-soft">Create a topic, then add its questions.</p>
@@ -346,7 +340,9 @@ function formatDate(iso: string): string {
           <textarea id="edit-description" v-model="editDescription" rows="3" class="field h-auto py-2.5" />
         </div>
         <div>
-          <label for="edit-attachments" class="label">Attachments <span class="text-ink-faint">(one URL per line)</span></label>
+          <label for="edit-attachments" class="label">
+            Attachments <span class="font-normal text-ink-faint">(one URL per line)</span>
+          </label>
           <textarea
             id="edit-attachments"
             v-model="editAttachments"
@@ -355,7 +351,7 @@ function formatDate(iso: string): string {
             placeholder="https://example.com/file.pdf"
           />
         </div>
-        <div class="flex justify-end gap-2 pt-1">
+        <div class="flex justify-end gap-2 border-t border-line pt-4">
           <button type="button" class="btn btn-outline btn-sm" @click="editOpen = false">Cancel</button>
           <button type="submit" class="btn btn-primary btn-sm" :disabled="editSaving">
             {{ editSaving ? 'Saving…' : 'Save changes' }}

@@ -39,9 +39,9 @@ function scoreLabel(score: Score): string {
 
 function kindStyle(score: Score): string {
   if (score.kind === 'geo_flag' || score.kind === 'geo_map') {
-    return 'text-quiz-geo border-quiz-geo/30 bg-quiz-geo/10'
+    return '!text-quiz-geo !border-quiz-geo/30 !bg-quiz-geo/10'
   }
-  return 'text-quiz-cs border-quiz-cs/30 bg-quiz-cs/10'
+  return '!text-quiz-cs !border-quiz-cs/30 !bg-quiz-cs/10'
 }
 
 function formatDateTime(value: string): string {
@@ -82,58 +82,59 @@ watch(() => route.fullPath, load)
 
 <template>
   <div class="mx-auto max-w-4xl">
-    <RouterLink to="/scores" class="text-xs text-ink-soft hover:text-ink">← Score board</RouterLink>
+    <RouterLink to="/scores" class="text-xs text-ink-soft hover:text-brand">← Score board</RouterLink>
 
     <div v-if="loading" class="panel mt-4 flex items-center gap-4 p-6">
-      <div class="size-16 animate-pulse rounded-full bg-surface-2" />
+      <div class="size-16 animate-pulse rounded-[4px] bg-surface-2" />
       <div class="space-y-2">
-        <div class="h-6 w-40 animate-pulse rounded bg-surface-2" />
-        <div class="h-3 w-24 animate-pulse rounded bg-surface-2" />
+        <div class="h-6 w-40 animate-pulse rounded-[2px] bg-surface-2" />
+        <div class="h-3 w-24 animate-pulse rounded-[2px] bg-surface-2" />
       </div>
     </div>
 
-    <p
-      v-else-if="errorMessage"
-      class="mt-4 rounded-[10px] border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
-    >
+    <p v-else-if="errorMessage" class="notice notice-danger mt-4" role="alert">
       {{ errorMessage }}
     </p>
 
     <template v-else-if="profile">
-      <header class="panel mt-4 flex flex-wrap items-center gap-5 p-5 sm:p-6">
+      <header class="mt-4 flex flex-wrap items-center gap-5 border-b border-line pb-7">
         <img
           v-if="avatarUrl"
           :src="avatarUrl"
           alt=""
-          class="size-16 rounded-full border border-line object-cover"
+          class="size-16 rounded-[4px] border border-line object-cover"
         />
-        <span v-else class="grid size-16 place-items-center rounded-full bg-surface-2 font-display text-2xl">
+        <span v-else class="grid size-16 place-items-center rounded-[4px] bg-ink font-display text-2xl text-canvas">
           {{ initial }}
         </span>
         <div class="min-w-0 flex-1">
-          <p class="eyebrow">Reader</p>
-          <h1 class="mt-1 font-display text-2xl leading-tight tracking-[-0.01em]">@{{ profile.username }}</h1>
+          <p class="eyebrow">Reader profile</p>
+          <h1 class="display-2 mt-1">@{{ profile.username }}</h1>
           <p v-if="fullName" class="text-[13px] text-ink-soft">{{ fullName }}</p>
         </div>
-        <div class="flex gap-6 border-l-0 border-line sm:border-l sm:pl-6">
+        <dl class="flex gap-6 sm:gap-8">
           <div>
-            <p class="eyebrow">Attempts</p>
-            <p class="mt-1 font-display text-2xl tnum">{{ scoreRows.length }}</p>
+            <dt class="eyebrow">Attempts</dt>
+            <dd class="mt-1 font-display text-2xl leading-none tnum">{{ scoreRows.length }}</dd>
           </div>
-          <div>
-            <p class="eyebrow">Accuracy</p>
-            <p class="mt-1 font-display text-2xl tnum">{{ overallPercent }}%</p>
+          <div class="border-l border-line pl-6 sm:pl-8">
+            <dt class="eyebrow">Correct</dt>
+            <dd class="mt-1 font-display text-2xl leading-none tnum">{{ totalCorrect }}</dd>
           </div>
-        </div>
+          <div class="border-l border-line pl-6 sm:pl-8">
+            <dt class="eyebrow">Accuracy</dt>
+            <dd class="mt-1 font-display text-2xl leading-none tnum">{{ overallPercent }}%</dd>
+          </div>
+        </dl>
       </header>
 
-      <section class="panel mt-4 overflow-hidden">
-        <header class="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
-          <h2 class="font-display text-lg tracking-[-0.01em]">Recent scores</h2>
+      <section class="mt-6 border border-line bg-surface">
+        <header class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+          <h2 class="display-3 !text-[1.15rem]">Score history</h2>
           <span class="eyebrow">{{ scoreRows.length }} total</span>
         </header>
 
-        <div v-if="!scoreRows.length" class="px-6 py-12 text-center">
+        <div v-if="!scoreRows.length" class="px-6 py-14 text-center">
           <Trophy class="mx-auto size-5 text-ink-faint" :stroke-width="1.5" />
           <p class="mt-2 text-sm text-ink-soft">No scores yet.</p>
           <RouterLink to="/quiz" class="btn btn-outline btn-sm mt-4">
@@ -158,10 +159,20 @@ watch(() => route.fullPath, load)
                     <span class="chip" :class="kindStyle(score)">{{ scoreLabel(score) }}</span>
                   </td>
                   <td class="px-3 py-3 text-ink-soft tnum">{{ score.correct }} / {{ score.total }}</td>
-                  <td class="px-3 py-3 text-right font-display text-base tnum">
-                    {{ scorePercent(score.correct, score.total) }}%
+                  <td class="px-3 py-3">
+                    <div class="flex items-center justify-end gap-3">
+                      <div class="meter hidden w-20 md:block" aria-hidden="true">
+                        <div
+                          class="meter-fill"
+                          :style="{ width: `${scorePercent(score.correct, score.total)}%` }"
+                        />
+                      </div>
+                      <span class="w-11 text-right font-display text-base tnum">
+                        {{ scorePercent(score.correct, score.total) }}%
+                      </span>
+                    </div>
                   </td>
-                  <td class="whitespace-nowrap px-5 py-3 text-right text-[11px] text-ink-faint">
+                  <td class="whitespace-nowrap px-5 py-3 text-right font-mono text-[10px] text-ink-faint">
                     {{ formatDateTime(score.created_at) }}
                   </td>
                 </tr>
@@ -175,7 +186,7 @@ watch(() => route.fullPath, load)
                 <span class="chip" :class="kindStyle(score)">{{ scoreLabel(score) }}</span>
                 <span class="font-display text-lg tnum">{{ scorePercent(score.correct, score.total) }}%</span>
               </div>
-              <div class="mt-1 flex items-center justify-between text-[11px] text-ink-faint">
+              <div class="mt-1.5 flex items-center justify-between font-mono text-[10px] text-ink-faint">
                 <span class="tnum">{{ score.correct }} / {{ score.total }}</span>
                 <span>{{ formatDateTime(score.created_at) }}</span>
               </div>

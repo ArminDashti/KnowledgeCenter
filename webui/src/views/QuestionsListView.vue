@@ -70,9 +70,9 @@ function difficultyLabel(value: string): string {
 }
 
 function difficultyClass(value: string): string {
-  if (value === 'easy') return 'text-success border-success/30 bg-success/10'
-  if (value === 'hard') return 'text-danger border-danger/30 bg-danger/10'
-  return 'text-ink-soft border-line-strong bg-surface-2'
+  if (value === 'easy') return '!text-success !border-success/30 !bg-success/10'
+  if (value === 'hard') return '!text-danger !border-danger/30 !bg-danger/10'
+  return ''
 }
 
 async function removeSelected() {
@@ -89,16 +89,16 @@ async function removeSelected() {
 
 <template>
   <div class="mx-auto max-w-6xl">
-    <RouterLink to="/admin" class="text-xs text-ink-soft hover:text-ink">
+    <RouterLink to="/admin" class="text-xs text-ink-soft hover:text-brand">
       <span class="flex items-center gap-1"><ArrowLeft class="size-3.5" /> Management</span>
     </RouterLink>
 
-    <header class="mt-4 flex flex-wrap items-end justify-between gap-3">
+    <header class="mt-4 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-7">
       <div>
-        <p class="eyebrow">Questions</p>
-        <h1 class="mt-2 font-display text-[2rem] leading-tight tracking-[-0.02em]">{{ slug }}</h1>
-        <p class="mt-1 text-sm text-ink-soft">
-          {{ questions.length }} question{{ questions.length === 1 ? '' : 's' }} in this quiz.
+        <p class="eyebrow">Admin · Questions</p>
+        <h1 class="display-2 mt-2">{{ slug }}</h1>
+        <p class="mt-1.5 font-mono text-[11px] text-ink-faint tnum">
+          {{ questions.length }} question{{ questions.length === 1 ? '' : 's' }} in this quiz
         </p>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -116,19 +116,15 @@ async function removeSelected() {
       </div>
     </header>
 
-    <p
-      v-if="errorMessage"
-      class="mt-5 rounded-[10px] border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
-      role="alert"
-    >
+    <p v-if="errorMessage" class="notice notice-danger mt-5" role="alert">
       {{ errorMessage }}
     </p>
 
     <div v-if="loading" class="panel mt-6 space-y-2 p-4">
-      <div v-for="row in 5" :key="row" class="h-10 animate-pulse rounded bg-surface-2" />
+      <div v-for="row in 5" :key="row" class="h-10 animate-pulse rounded-[2px] bg-surface-2" />
     </div>
 
-    <div v-else-if="questions.length" class="panel mt-6 overflow-hidden">
+    <div v-else-if="questions.length" class="mt-6 border border-line bg-surface">
       <div class="hidden md:block">
         <table class="w-full border-collapse text-left text-sm">
           <thead>
@@ -161,7 +157,9 @@ async function removeSelected() {
                   @change="toggleOne(question.id)"
                 />
               </td>
-              <td class="px-2 py-3 font-mono text-[11px] tnum text-ink-faint">{{ index + 1 }}</td>
+              <td class="px-2 py-3 font-mono text-[11px] tnum text-ink-faint">
+                {{ String(index + 1).padStart(2, '0') }}
+              </td>
               <td class="max-w-md px-3 py-3">
                 <p class="line-clamp-2">{{ question.prompt }}</p>
               </td>
@@ -169,7 +167,7 @@ async function removeSelected() {
                 {{ typeLabel(question.question_type) }}
               </td>
               <td class="px-3 py-3">
-                <span class="chip !text-quiz-cs !border-quiz-cs/30 !bg-quiz-cs/10">
+                <span class="chip !border-quiz-cs/30 !bg-quiz-cs/10 !text-quiz-cs">
                   {{ labels[question.correct_index] ?? '—' }}
                 </span>
               </td>
@@ -202,7 +200,7 @@ async function removeSelected() {
               <p class="text-[13px] leading-5">{{ question.prompt }}</p>
               <div class="mt-2 flex flex-wrap items-center gap-1.5">
                 <span class="chip">#{{ index + 1 }}</span>
-                <span class="chip !text-quiz-cs !border-quiz-cs/30 !bg-quiz-cs/10">
+                <span class="chip !border-quiz-cs/30 !bg-quiz-cs/10 !text-quiz-cs">
                   Answer {{ labels[question.correct_index] ?? '—' }}
                 </span>
                 <span class="chip" :class="difficultyClass(question.difficulty)">
@@ -218,7 +216,7 @@ async function removeSelected() {
       </ul>
     </div>
 
-    <div v-else class="panel mt-6 px-6 py-14 text-center">
+    <div v-else class="panel mt-6 px-6 py-16 text-center">
       <ListChecks class="mx-auto size-6 text-ink-faint" :stroke-width="1.5" />
       <p class="mt-3 font-display text-xl">No questions yet</p>
       <p class="mt-1 text-sm text-ink-soft">Add the first question to make this quiz playable.</p>

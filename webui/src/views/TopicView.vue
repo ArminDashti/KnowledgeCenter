@@ -93,7 +93,27 @@ async function reload() {
   <div v-if="meta">
     <h1 class="sr-only">{{ meta.label }}</h1>
 
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <header class="flex flex-wrap items-start gap-4 border-b border-line pb-7">
+      <span
+        class="font-display text-[2.75rem] italic leading-none tnum"
+        :style="{ color: meta.accent }"
+      >
+        {{ meta.index }}
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="eyebrow">Section {{ meta.index }} · Library</p>
+        <p class="display-2 mt-2">{{ meta.label }}</p>
+        <p class="lede mt-2">{{ meta.description }}</p>
+      </div>
+      <span
+        class="hidden size-11 shrink-0 place-items-center rounded-[4px] border border-line sm:grid"
+        :style="{ color: meta.accent }"
+      >
+        <component :is="meta.icon" class="size-5" :stroke-width="1.6" />
+      </span>
+    </header>
+
+    <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <label class="relative block w-full sm:max-w-sm">
         <Search
           class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-faint"
@@ -108,7 +128,7 @@ async function reload() {
         <button
           v-if="q"
           type="button"
-          class="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-[8px] text-ink-faint hover:bg-surface-2 hover:text-ink"
+          class="absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-[3px] text-ink-faint hover:bg-surface-2 hover:text-ink"
           aria-label="Clear search"
           @click="q = ''"
         >
@@ -116,8 +136,8 @@ async function reload() {
         </button>
       </label>
 
-      <div class="flex items-center gap-2">
-        <span class="mr-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint">
+      <div class="flex items-center gap-3">
+        <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint tnum">
           {{ q ? plural(total, 'result') : plural(total, 'entry', 'entries') }}
         </span>
         <button type="button" class="btn btn-outline btn-sm" :disabled="loading" @click="reload">
@@ -127,14 +147,11 @@ async function reload() {
       </div>
     </div>
 
-    <p
-      v-if="error"
-      class="mt-4 rounded-[10px] border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
-    >
+    <p v-if="error" class="notice notice-danger mt-4" role="alert">
       {{ error }}
     </p>
 
-    <div class="mt-5">
+    <div class="mt-6">
       <EntryGrid :entries="items" :loading="loading" @open="selectedId = $event.id">
         <template #empty>
           <p class="font-display text-xl">

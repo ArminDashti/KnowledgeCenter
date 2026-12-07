@@ -131,103 +131,113 @@ function backToList() {
 
 <template>
   <div class="mx-auto max-w-3xl">
-    <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center justify-between gap-3 border-b border-line pb-4">
       <button type="button" class="btn btn-ghost btn-sm" @click="backToList">
         <ArrowLeft class="size-3.5" /> All quizzes
       </button>
       <span v-if="quiz" class="eyebrow">{{ quiz.name }}</span>
     </div>
 
-    <div v-if="loading" class="panel mt-5 space-y-5 p-6 sm:p-8">
-      <div class="h-3 w-32 animate-pulse rounded bg-surface-2" />
-      <div class="h-7 w-3/4 animate-pulse rounded bg-surface-2" />
-      <div class="space-y-2 pt-2">
-        <div v-for="index in 4" :key="index" class="h-12 animate-pulse rounded-[10px] bg-surface-2" />
+    <div v-if="loading" class="mt-6 space-y-5">
+      <div class="h-3 w-32 animate-pulse rounded-[2px] bg-surface-2" />
+      <div class="panel space-y-5 p-6 sm:p-8">
+        <div class="h-7 w-3/4 animate-pulse rounded-[2px] bg-surface-2" />
+        <div class="space-y-2 pt-2">
+          <div v-for="index in 4" :key="index" class="h-12 animate-pulse rounded-[4px] bg-surface-2" />
+        </div>
       </div>
     </div>
 
-    <p
-      v-else-if="errorMessage && !result"
-      class="mt-5 rounded-[10px] border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
-    >
+    <p v-else-if="errorMessage && !result" class="notice notice-danger mt-6" role="alert">
       {{ errorMessage }}
     </p>
 
     <template v-else-if="quiz && result">
-      <section class="panel mt-5 overflow-hidden">
-        <div class="border-b border-line bg-surface-2/40 px-6 py-8 text-center sm:px-10 sm:py-10">
-          <span class="eyebrow">Result</span>
-          <p class="mt-3 font-display text-[4.5rem] leading-none tnum tracking-[-0.03em]">
-            {{ resultPercent }}<span class="text-3xl">%</span>
-          </p>
-          <p class="mt-2 text-sm text-ink-soft">
-            {{ result.correct }} of {{ result.total }} correct
-          </p>
-          <p class="mx-auto mt-4 max-w-sm text-[13px] leading-6 text-ink-soft">
-            {{
-              resultPercent >= 80
-                ? 'Strong run. This one is yours — try the next topic.'
-                : resultPercent >= 50
-                  ? 'Solid. A second pass should sharpen the weak spots.'
-                  : 'Rough round. Review the archive, then take another run.'
-            }}
-          </p>
+      <section class="panel mt-6 overflow-hidden">
+        <div class="grid gap-6 border-b border-line px-6 py-8 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end sm:px-10 sm:py-10">
+          <div>
+            <p class="eyebrow">Result</p>
+            <p class="mt-3 font-display text-[5rem] leading-[0.8] tnum tracking-[-0.03em]">
+              {{ resultPercent }}<span class="text-2xl text-ink-faint">%</span>
+            </p>
+          </div>
+          <div class="sm:pb-1">
+            <p class="font-display text-2xl tracking-[-0.01em]">
+              {{ result.correct }} of {{ result.total }} correct
+            </p>
+            <p class="mt-2 max-w-md text-sm leading-6 text-ink-soft">
+              {{
+                resultPercent >= 80
+                  ? 'Strong run. This one is yours — try the next topic.'
+                  : resultPercent >= 50
+                    ? 'Solid. A second pass should sharpen the weak spots.'
+                    : 'Rough round. Review the archive, then take another run.'
+              }}
+            </p>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center justify-center gap-2 px-6 py-5">
-          <button type="button" class="btn btn-primary" @click="load">
-            <RotateCcw class="size-4" /> Try again
-          </button>
-          <RouterLink to="/scores" class="btn btn-outline">
-            <Trophy class="size-4" /> Score board
-          </RouterLink>
-          <button type="button" class="btn btn-ghost" @click="backToList">All quizzes</button>
+
+        <div class="px-6 py-5 sm:px-10">
+          <div class="meter">
+            <div class="meter-fill" :style="{ width: `${resultPercent}%` }" />
+          </div>
+          <div class="mt-5 flex flex-wrap items-center gap-2">
+            <button type="button" class="btn btn-primary" @click="load">
+              <RotateCcw class="size-4" /> Try again
+            </button>
+            <RouterLink to="/scores" class="btn btn-outline">
+              <Trophy class="size-4" /> Score board
+            </RouterLink>
+            <button type="button" class="btn btn-ghost" @click="backToList">All quizzes</button>
+          </div>
         </div>
       </section>
     </template>
 
     <template v-else-if="current">
-      <div class="mt-5">
-        <div class="flex items-center justify-between gap-3 text-[11px] text-ink-faint">
-          <span class="font-mono uppercase tracking-[0.12em]">
-            Question {{ currentIndex + 1 }} of {{ questions.length }}
+      <div class="mt-6">
+        <div class="flex items-center justify-between gap-3">
+          <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint">
+            Question {{ String(currentIndex + 1).padStart(2, '0') }} / {{ String(questions.length).padStart(2, '0') }}
           </span>
-          <span class="tnum">{{ answeredCount }}/{{ questions.length }} answered</span>
+          <span class="font-mono text-[10px] text-ink-faint tnum">
+            {{ answeredCount }}/{{ questions.length }} answered
+          </span>
         </div>
-        <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2" role="progressbar" :aria-valuenow="currentIndex + 1" aria-valuemin="1" :aria-valuemax="questions.length">
-          <div
-            class="h-full rounded-full bg-brand transition-[width] duration-150 ease-out"
-            :style="{ width: `${progress}%` }"
-          />
+        <div
+          class="meter mt-2"
+          role="progressbar"
+          :aria-valuenow="currentIndex + 1"
+          aria-valuemin="1"
+          :aria-valuemax="questions.length"
+        >
+          <div class="meter-fill" :style="{ width: `${progress}%` }" />
         </div>
       </div>
 
       <section class="panel mt-5 p-5 sm:p-8">
-        <h1 class="font-display text-2xl leading-snug tracking-[-0.01em] sm:text-[1.75rem]">
+        <div class="flex items-center justify-between gap-3">
+          <span class="eyebrow">Multiple choice</span>
+          <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
+            {{ quiz?.name }}
+          </span>
+        </div>
+
+        <h1 class="display-2 mt-4 leading-[1.2]">
           {{ current.prompt }}
         </h1>
 
-        <div class="mt-6 space-y-2" role="group" :aria-label="`Question ${currentIndex + 1}`">
+        <div class="mt-7 space-y-2" role="group" :aria-label="`Question ${currentIndex + 1}`">
           <button
             v-for="(option, index) in optionList"
             :key="index"
             type="button"
-            class="flex w-full items-start gap-3 rounded-[10px] border px-4 py-3.5 text-left transition-colors duration-150"
-            :class="
-              selected === index
-                ? 'border-brand bg-brand/10 text-ink'
-                : 'border-line-strong bg-surface text-ink-soft hover:border-ink-faint hover:text-ink'
-            "
+            class="option"
+            :class="{ 'is-selected': selected === index }"
             :aria-pressed="selected === index"
             @click="select(index)"
           >
-            <span
-              class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[6px] border font-mono text-[11px]"
-              :class="
-                selected === index
-                  ? 'border-brand bg-brand text-on-brand'
-                  : 'border-line-strong text-ink-faint'
-              "
-            >
+            <span class="option-key">
               <Check v-if="selected === index" class="size-3.5" />
               <template v-else>{{ letters[index] }}</template>
             </span>
@@ -235,7 +245,7 @@ function backToList() {
           </button>
         </div>
 
-        <div class="mt-7 flex items-center justify-between gap-3 border-t border-line pt-4">
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <button
             type="button"
             class="btn btn-ghost btn-sm"
@@ -245,8 +255,9 @@ function backToList() {
             <ChevronLeft class="size-3.5" /> Back
           </button>
 
-          <span class="hidden text-[11px] text-ink-faint sm:block">
-            Keys 1–4 or A–D · Enter to continue
+          <span class="hidden items-center gap-1.5 text-[11px] text-ink-faint sm:flex">
+            <span class="kbd">1</span>–<span class="kbd">4</span> or
+            <span class="kbd">A</span>–<span class="kbd">D</span> · <span class="kbd">Enter</span> to continue
           </span>
 
           <button
