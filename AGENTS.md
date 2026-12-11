@@ -1,7 +1,7 @@
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **knowledge-center** (340 symbols, 703 relationships, 15 execution flows).
+This project is indexed by GitNexus as **KnowledgeCenter** (1246 symbols, 2584 relationships, 93 execution flows).
 
 > Index stale? Run `node .gitnexus/run.cjs analyze --index-only` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? Bootstrap with `npx`, `bunx`, or `pnpm dlx` — e.g. `bunx gitnexus@latest analyze` (npm 11 npx crash; #1939).
 
@@ -25,10 +25,10 @@ This project is indexed by GitNexus as **knowledge-center** (340 symbols, 703 re
 
 | Resource | Use for |
 | --- | --- |
-| `gitnexus://repo/knowledge-center/context` | Codebase overview, check index freshness |
-| `gitnexus://repo/knowledge-center/clusters` | All functional areas |
-| `gitnexus://repo/knowledge-center/processes` | All execution flows |
-| `gitnexus://repo/knowledge-center/process/{name}` | Step-by-step execution trace |
+| `gitnexus://repo/KnowledgeCenter/context` | Codebase overview, check index freshness |
+| `gitnexus://repo/KnowledgeCenter/clusters` | All functional areas |
+| `gitnexus://repo/KnowledgeCenter/processes` | All execution flows |
+| `gitnexus://repo/KnowledgeCenter/process/{name}` | Step-by-step execution trace |
 
 ## CLI
 
@@ -42,13 +42,6 @@ This project is indexed by GitNexus as **knowledge-center** (340 symbols, 703 re
 | Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus-cli/SKILL.md` |
 
 <!-- gitnexus:end -->
-
-<!-- lean-ctx -->
-## lean-ctx
-
-lean-ctx is active — the MCP tools replace native equivalents.
-Full rules: LEAN-CTX.md (open on demand — do not auto-load).
-<!-- /lean-ctx -->
 
 # Self-learning (for AI coding agents)
 
